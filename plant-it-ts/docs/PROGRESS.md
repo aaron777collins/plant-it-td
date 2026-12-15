@@ -30,6 +30,10 @@ Keep this file updated at the end of every work session / before compaction. Upd
    garden.test.js (26 tests porting the prototype selftest garden/rewards/research sections). 73 tests green.
 7. `9f6386d` actions+boot: full action layer + composition-root wiring (offline gains, growth tick, autosave,
    visibility flush) + tests/actions.test.js (12). 85 tests green; build 935.8 KB.
+8. `de113a4` fx+spriteCache: particle system port + sprite raster cache + boot wiring (#fx canvas, tickMatch
+   hook) + content types. 113 tests green.
+9. `8f3c6b1` render layers: terrain/towers/enemies/projectiles/overlays + render/interp.js + View.biomes +
+   tests/render-*.test.js (39). 152 tests green; build 956.1 KB.
 
 ## Done
 
@@ -216,20 +220,62 @@ Keep this file updated at the end of every work session / before compaction. Upd
   bad-code deny + live-match clearing, welcome pass-through, visitGarden no-op.
 - Full `npm run check` green: typecheck + lint + 85 tests + build 935.8 KB.
 
-## In progress: NOTHING — next up: render + UI (the big remainder) + mockup fidelity audit.
+## Done (cont.): fx + sprite cache (`de113a4`) + render layers (`8f3c6b1`) — 152 tests
+
+- `src/fx/particles.js` (739 lines): `createParticles(spec, opts)` — pooled world (tiles, ×64 inside) + screen
+  (CSS px) layers; particles.json interpreter (emitAt bursts, inward/radius, `area: 'splashRadius'`, timed
+  emitters, dropCurrency, shake, text, sprite particles); PRESETS fallback table. Layer-facing API:
+  `animT(uid)`, `flashing(uid)`, `attackSpec(id)` (merged AttackView: muzzle/trail/impact/pulse/cloud/ambient/
+  anim/extra/biteFrame/telegraph/statusOverlay/statusTint/decal/spec.projectile), `statusOverlay(kind)`,
+  `shakeOffset()`, `tickMatch(state, dt)` (status breaths/sheds, shrapnel pellets, trails), `markHit/markShoot`,
+  `spriteAt`, `reset()`. `bindParticles(events, fx, spec, opts)` wires events → looks (muzzle + pulse +
+  effect-telegraph on td:shoot; markShoot starts the anim clock the towers layer plays; cloud never double-emits
+  with the sim's td:cloud).
+- `src/render/spriteCache.js`: lazy rasters (size × dpr≤2), LRU 500, keys id|skin|biome|size|flip; pot-skin +
+  biome grass recolour by SVG string replace; null while decoding; `dataUrl` for DOM `<img>`; `preload` never
+  hangs on missing art.
+- Render layers (all 5 done): terrain pre-renders the static map per course (path autotiling incl. start/end
+  sides, bridges = water-blend base + plank h/v tiles, masked water/sand/stone + notches, 1-in-7 lilypads, biome
+  grass recolour + biome decor cells and 1-in-14 grass sprinkle, frame + shadow; rebuilds while sprites decode,
+  `dataUrl` distinguishes missing from pending). towers: anim at the pot base, bite-frame swap, charge glow +
+  lean, tier pips, dashed range + gold base ring, green/red placement ghost. enemies: `src/render/interp.js`
+  smooths 30 Hz positions (lerp between the last two committed samples; teleports + clock resets snap — the sim
+  stores no prev positions), left-facing flip, walk bob + flying hover/shadow, status tints via cached
+  source-atop copies + shiver + clinging fx_spore orbits, burrow mound, HP bars, ±0.11-tile lateral separation
+  (TODO.md "enemy separation"), y-sort. projectiles: particles.json looks, sim-owned arc `z`, spin, shadow,
+  fx_target telegraph markers, patch + cloud zones. overlays: entrance warning pulses + per-lane pest previews
+  (the prototype never built this — its TODO(entrances) in screen_match.js), fork chevrons, last-heart edge glow.
+- Boot wiring done: spriteCache(sprites, potSkins, biomes), particle binding, `fx.tickMatch(live.state, dt)` per
+  sim step, `#fx` canvas + `fx.drawOverlay()`. `View` gained an optional `biomes` field — the match screen must
+  pass `content.biomes()` so terrain recolours/sprinkles per course.theme.
+
+## In progress: NOTHING — the render side is done. Next: the UI phase (19 stubs left: 1 input + 12 components + 6 screens).
 
 ## Then (order matters; each step: implement + tests + check + commit + push)
 
-1. **render + UI + fx + audio wiring** (the big remainder): spriteCache, renderer layers, particles port
-   (fx/particles.js is a stub — port plant-it-td/src/fx/particles.js), input gestures, UI components (copy the
-   priceButton.js pattern), screens from the mockups (match-ui-mockup.html, garden-ui-mockup.html,
-   title-screen.html), STYLE_GUIDE motion specs. Aaron's standard: the UI must match the MOCKUPS, not the
-   prototype's simpler screens — he expects the prototype "lacked a lot" of the premium look, so audit both
-   mockups against prototype gaps as each screen is built. The match screen steps the live match via
-   actions.liveMatch() and publishes a MatchHud per frame (app/state.js).
-2. **balance bot + end-to-end verification**: port the prototype's tools/balance-sim.mjs to a headless runner,
-   compare against docs/balance-sim-latest.txt, and verify courses with realistic level/track growth; then the
-   whole game played end to end in a browser and dist/plant-it-td.html replaces the stub-stop build.
+1. **UI phase** (Aaron's standard: match the MOCKUPS — match-ui-mockup.html / garden-ui-mockup.html /
+   title-screen.html — not the prototype's simpler screens; all text via t()/strings.json; press feedback
+   everywhere: animation + sound + tweened counters):
+   - `core/input.js` attachInput: gesture state machine over pointer events (middle/right/two-finger drag =
+     pan, wheel/pinch = zoom at cursor 1..3, arrows pan, +/- zoom, 0 reset; tap = select/place; DOM-light).
+   - 12 `ui/components/`: Capsule, WaveRibbon, SeedPacketDock, TowerPanel, StatMeter, SegmentedControl,
+     RoundButton, TrackButton, PlotTile, Building, Modal, Toast (copy the priceButton.js pattern; `--pk-*`
+     and `pk-g-*` kit tokens, no hard-coded colours).
+   - 6 `ui/screens/`: title (+ loading: sprout grows as sprites rasterize, "tap anywhere" unlocks audio,
+     `?title` skips), mapSelect (frontier paging + mini-map previews + entrance/fork/milestone tags),
+     **match** (the big one: canvas + `createRenderer(...).draw(view, cam)` per frame — pass `biomes` in the
+     View; gestures via input.js; HUD publishes a MatchHud per frame from actions.liveMatch() (app/state.js);
+     tower panel; speed 1x/2x/3x + pause; biome ambient particles + backdrop tint from biomes.json), garden
+     (ONE painted scene per STYLE_GUIDE — not a tiled lawn; 150px beds + progress rings, building ghosts,
+     tower side panel with tracks, big Defend button; must never read as a menu), results (stars/seeds/
+     milestone), settings.
+   - `src/main.js` error card replacement (friendly message + save export button).
+   - Wire `bindAudio` (already implemented) into screens; audio/README "Event -> sound map" is the contract.
+2. **Post-UI checks**: Playwright smoke (desktop + phone screenshots); delete prototype UI/CSS as each new
+   screen replaces it; biome ambient/tint verification.
+3. **balance bot + end-to-end verification**: port the prototype's tools/balance-sim.mjs to a headless runner,
+   compare against docs/balance-sim-latest.txt, verify courses with realistic level/track growth; then play the
+   whole game end to end in a browser and dist/plant-it-td.html replaces the stub-stop build.
 
 ## Pitfalls / conventions learned
 
@@ -268,3 +314,19 @@ Keep this file updated at the end of every work session / before compaction. Upd
 - Do not edit design/balance.json or assets/ (owned by design/art threads); change via vendor sync if needed.
 - Aaron's bar: premium feel, no magic (biology only), no hard-coded numbers, all text via t()/strings.json,
   one offline HTML file, saves never break (version + migrations).
+- `CanvasImageSource` unions hide `.width`/`.height` (VideoFrame) — cast to `OffscreenCanvas | HTMLCanvasElement`
+  when re-rasterising a cached sprite (the enemies layer's tinted copies).
+- Destructuring number-literal matrices (`for (const [a, b] of [[1, 2], ...])`) gives `T | undefined` elements —
+  annotate `/** @type {Array<[number, number]>} */`. Index reads inside `while` conditions need `?.` + a guard
+  on the extracted consts (noUncheckedIndexedAccess doesn't care about loop bounds).
+- `npm run todos` scans COMMENTS — never write a literal `TODO(x)` marker in new file headers (it inflates
+  TODO-CODE.md; rephrase prototype gaps, e.g. "the prototype's entrance-warning gap").
+- The sim stores no previous positions: smooth motion is render-side (`src/render/interp.js` lerps the last two
+  committed samples with the loop's alpha; >2-tile gaps and sim-clock resets snap). Layers keep module-level
+  interp instances — fine because matches reset the clock.
+- particles.json towerAttacks: sunburst/frostmint have NO `projectile` entry = nothing flies (the sim's
+  projectile still times the hit); mortar `telegraph: 'fx_target'` is a SPRITE (layers draw the marker — check
+  `sprites.dataUrl(tg) !== null`), sunburst `telegraph: 'sun_charge'` is an EFFECT (fx emits it on td:shoot).
+- Status looks (`_how` notes in particles.json): chilled = tint the sprite source-atop (#9fe8ff @0.45) + shiver
+  1.5px @11Hz, NO ice overlay sprite; poisoned = purple tint + clinging fx_spore orbiting (rx 0.3 / ry 0.2
+  tiles, 35 deg/s, size 9-12px, max 6); breaths/sheds are fx's tickMatch job, never the layers'.

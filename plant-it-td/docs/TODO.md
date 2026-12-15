@@ -55,15 +55,16 @@ no console errors, no hard-coded balance numbers, all player text from strings.j
 ## Phase 0b: Modular rebuild with a premium look (Aaron) — details in [REBUILD.md](REBUILD.md)
 - ✅ Module build scaffold: `plant-it-ts/` (ES modules + JSDoc types, esbuild → one offline HTML, tsc strict, eslint boundaries, vitest)
 - ☐ Port data, generator, match sim, garden/progression, storage, particles, audio; keep `check` + `sim` green
-- ✅ Reactive store (`core/store.js`) + reference priced button · ☐ actions + every priced control on the pattern
+- ✅ Reactive store (`core/store.js`) + reference priced button · ✅ actions (plant-it-ts `actions/actions.js` + boot wiring) · ☐ every priced control on the pattern in the new UI
 - ☐ Design tokens from the art kits (`theme.css`, `match-ui-kit.css` `--pk-*`); no hard-coded colours
 - ☐ UI components: Capsule, WaveRibbon, SeedPacketCard, TowerPanel, StatMeter, UpgradeButton, SegmentedControl, PlotTile, TrackButton, Modal, Toast
 - ☐ Match screen rebuilt from `/mnt/project-files/assets/match-ui-mockup.html` (HUD capsules, wave ribbon, packet dock, tower panel, dashed range + gold base ring)
 - ☐ Garden rebuilt from `/mnt/project-files/assets/garden-ui-mockup.html` (`pk-g-` kit): ONE painted scene (STYLE_GUIDE.md: not a tiled lawn; tiles are for match maps only) with trees, stone patio, 150px beds with progress-ring tags, "Finish now" popover, ghost blueprint buildings, tower side panel with tracks, big Defend button. It must never read as a menu
-- ☐ Renderer split into layers; camera (fit, zoom 1 to 3, pan) and gesture rules kept
+- ✅ Renderer split into layers + camera kept (plant-it-ts `src/render/`: terrain/towers/enemies/projectiles/overlays + fx world layer, pre-rendered per-course background, fit/zoom/pan camera, 39 layer tests)
+- ☐ Gesture rules kept (plant-it-ts `core/input.js` attachInput stub — pointer state machine)
 - ☐ Press feedback everywhere: animation + sound + tweened counters
 - ☐ Loading screen (sprout grows as sprites rasterize, "Tap anywhere to start" unlocks audio) + title: `assets/title-screen.html` (`?title` skips loading), `title-screen.png`, `loading-screen.png`
-- ☐ Course biomes: per-biome grass recolour, decor, ambient particles and tint from `assets/biomes.json` (preview `demo-biomes.png`)
+- ☐ Course biomes: per-biome grass recolour + decor DONE in the plant-it-ts renderer (spriteCache biome opts; terrain decor cells + 1-in-14 grass sprinkle from biomes.json) · ☐ ambient particles + backdrop tint still to wire (match screen) (preview `demo-biomes.png`)
 - ☐ Playwright smoke test with desktop + phone screenshots
 - ☐ Delete prototype UI/CSS as each new screen replaces it
 
@@ -82,7 +83,7 @@ no console errors, no hard-coded balance numbers, all player text from strings.j
 - ✅ Frostmint `aura_pulse` (hits every pest in range) and Sunburst `charged_beam` (charge, then splash where the target stood) in `towers.update`.
 - ☐ Selftest: Sunburst charge can miss a fast pest; aura pulse skips burrowed Moles; cloud never hits flyers.
 - ☐ Aphid `swarm` trait: spawn in tight clumps (small random offset along path) so splash matters.
-- ☐ Enemy separation: offset ground enemies slightly sideways so stacks don't render as one sprite.
+- ✅ Enemy separation: deterministic sideways offset per pest (±0.11 tiles, perpendicular to travel) in plant-it-ts `src/render/layers/enemies.js` (`lateralOffset`); the sim never sees it.
 - ☐ Pause sim automatically when the tab is hidden during a match.
 - ☐ Selftest cases for every perk and trait (one tiny deterministic scenario each).
 
