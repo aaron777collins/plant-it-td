@@ -1,0 +1,23 @@
+{
+  // Plain JavaScript, typed with JSDoc and checked by the TypeScript compiler (`npm run typecheck`).
+  // No .ts files: types live in JSDoc comments and in src/types/*.js (typedef-only modules).
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src/**/*.js", "src/types/build-globals.d.ts", "tests/**/*.js"]
+}

@@ -1,0 +1,61 @@
+{
+  "_note": "Plant It Tower Defense! palette. Outline everything in ink at ~2.5px per 64px sprite.",
+  "ink": "#2a1d12",
+  "cream": "#fff6e0",
+  "paper": "#fdf3d6",
+  "leaf": {
+    "900": "#1f4d2b",
+    "700": "#2f7a3a",
+    "500": "#4fae45",
+    "300": "#93d86a",
+    "100": "#d9f5b8"
+  },
+  "soil": {
+    "900": "#3b2414",
+    "700": "#5e3a1f",
+    "500": "#8a5a33",
+    "300": "#c49a6c"
+  },
+  "pot": "#c8693a",
+  "potRim": "#e3844c",
+  "sun": {
+    "500": "#ffc23c",
+    "300": "#ffe38a"
+  },
+  "orange": "#ff8a2a",
+  "pink": "#ff7aa2",
+  "red": "#e8484a",
+  "frost": {
+    "300": "#9fe8ff",
+    "700": "#3aa6d0"
+  },
+  "spore": {
+    "500": "#9b6bd6",
+    "300": "#cfb0ff"
+  },
+  "water": "#5cc3e8",
+  "sky": "#bfe8ff",
+  "stone": "#9a9a8a",
+  "roles": {
+    "background": "#bfe8ff",
+    "panel": "#fdf3d6",
+    "panelBorder": "#5e3a1f",
+    "text": "#2a1d12",
+    "textOnDark": "#fff6e0",
+    "primaryButton": "#4fae45",
+    "secondaryButton": "#ffc23c",
+    "dangerButton": "#e8484a",
+    "currencySeeds": "#c49a6c",
+    "currencySunlight": "#ffc23c",
+    "currencyWater": "#5cc3e8",
+    "health": "#e8484a",
+    "rangeCircle": "rgba(255,255,255,0.25)",
+    "rangeCircleInvalid": "rgba(232,72,74,0.3)",
+    "path": "#c49a6c",
+    "grass": "#4fae45"
+  },
+  "fonts": {
+    "display": "'Arial Rounded MT Bold','Baloo 2','Nunito','Trebuchet MS','Segoe UI',system-ui,sans-serif",
+    "body": "'Nunito','Segoe UI','Trebuchet MS',system-ui,sans-serif"
+  }
+}

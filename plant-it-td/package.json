@@ -1,0 +1,14 @@
+{
+  "name": "plant-it-td",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plant It Tower Defense! — builds to one self-contained HTML file. No dependencies.",
+  "type": "module",
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --dev --watch",
+    "check": "node tools/selftest.mjs",
+    "sim": "node tools/balance-sim.mjs"
+  }
+}

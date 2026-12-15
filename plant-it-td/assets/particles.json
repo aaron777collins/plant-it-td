@@ -1,0 +1,1144 @@
+{
+  "_note": "Plant It Tower Defense! attack and ambient particle effects. Generated in game (not baked into sprites). Units: px at 64px tile, seconds, degrees (0 = right, 90 = down). shape: circle | square | star | flake | leaf | ring | streak | sprite:<id>. size = [start, end]. colors: picked at random per particle. gravity in px/s^2. Values are first-pass guesses for the build to tune. THEME: no magic. Every effect is something physical: water droplets, plant fibers, resin, vapor, dust, spores, leaves.",
+  "towerAttacks": {
+    "thornling": {
+      "how": "Fast single-target shooter. Turgor-pressure thorn launch: the head squashes (1.1x0.9 for 0.08s) as the chamber fires, then proj_thorn flies straight, rotated to its heading. Muzzle = small burst of water droplets and plant fibers.",
+      "projectile": {
+        "sprite": "proj_thorn",
+        "speed": 520,
+        "size": 20,
+        "rotateToHeading": true,
+        "trail": "thorn_trail"
+      },
+      "onFire": "thorn_muzzle",
+      "onHit": "thorn_hit"
+    },
+    "sunburst_daisy": {
+      "how": "Splash, no projectile, real 'magnifying glass' physics. The petals curve into a dish and tilt at the target. For 0.5s a faint cone of light runs from the flower head to the ground, and the light spot on the ground SHRINKS from a wide dim patch to a small bright point (that is the focusing). At the point, damage hits everything in the splash radius, the spot flashes, smoke wisps rise, and a scorch mark (fx_scorch) is left on the ground that fades over 1.5s.",
+      "telegraph": "sun_charge",
+      "onHit": "sun_burst",
+      "focus": "sun_focus",
+      "decal": "fx_scorch"
+    },
+    "frostmint": {
+      "how": "No projectile. Puffs an expanding ring of menthol vapor out to its range. Menthol triggers the pests' cold receptors, so they act chilled: slowed, pale blue tint, shivering, and little puffs of cold breath. No ice, nothing freezes (see status_chilled).",
+      "pulse": "frost_pulse",
+      "statusOverlay": "status_chilled",
+      "statusTint": "#9fe8ff",
+      "ambient": "frost_ambient"
+    },
+    "snapjaw": {
+      "how": "Melee, real Venus flytrap mechanics. Idle: the trap sits open. When a pest is in reach the lobes flex a little wider for 0.08s (tower_snapjaw_open), then snap shut (tower_snapjaw_bite: lobes closed, bristles interlocked, slight squash) and the hit lands with the chomp particles and a 2px lunge toward the pest. It stays shut 0.3s (digesting), then eases back open over 0.25s (crossfade or scale back to idle).",
+      "biteFrame": "tower_snapjaw_bite",
+      "onHit": "chomp",
+      "frames": {
+        "idle": "tower_snapjaw",
+        "telegraph": "tower_snapjaw_open",
+        "shut": "tower_snapjaw_bite"
+      },
+      "timing": {
+        "telegraph": 0.08,
+        "shut": 0.3,
+        "reopen": 0.25
+      }
+    },
+    "pinecone_mortar": {
+      "how": "Long-range artillery. The springy stalk whips forward: fx_target marks the landing spot, proj_pinecone flies in a high arc (spinning, shadow on the ground), then the cone cracks open into seed shrapnel (fx_explosion dust cloud plus seed pellets) with splash damage. No fire.",
+      "projectile": {
+        "sprite": "proj_pinecone",
+        "flightTime": 0.9,
+        "arcHeight": 90,
+        "spin": 540,
+        "size": 22,
+        "shadow": true
+      },
+      "telegraph": "fx_target",
+      "onFire": "mortar_puff",
+      "onHit": "pinecone_blast"
+    },
+    "spore_puffer": {
+      "how": "Damage over time that ignores armor. The cap squeezes and blows proj_spore, which drifts to the target area and settles as a spore cloud for 3s. Pests inside get infected (spores cling to them, one fx_spore per poison stack, see status_poisoned) and take damage over time.",
+      "projectile": {
+        "sprite": "proj_spore",
+        "speed": 140,
+        "size": 26
+      },
+      "onFire": "spore_puff",
+      "cloud": "spore_cloud",
+      "statusOverlay": "status_poisoned",
+      "statusTint": "#cfb0ff",
+      "ambient": "spore_ambient"
+    }
+  },
+  "effects": {
+    "thorn_muzzle": {
+      "count": 4,
+      "shape": "circle",
+      "colors": [
+        "#9fe8ff",
+        "#d9f5b8"
+      ],
+      "speed": [
+        60,
+        120
+      ],
+      "spread": 30,
+      "life": 0.18,
+      "size": [
+        3,
+        0
+      ],
+      "_note": "water droplets from the burst chamber"
+    },
+    "thorn_trail": {
+      "rate": 40,
+      "shape": "circle",
+      "colors": [
+        "#d9f5b8"
+      ],
+      "speed": [
+        0,
+        10
+      ],
+      "life": 0.15,
+      "size": [
+        2.5,
+        0
+      ],
+      "alpha": [
+        0.7,
+        0
+      ]
+    },
+    "thorn_hit": {
+      "count": 5,
+      "shape": "streak",
+      "colors": [
+        "#4fae45",
+        "#d9f5b8"
+      ],
+      "speed": [
+        80,
+        160
+      ],
+      "spread": 360,
+      "life": 0.22,
+      "size": [
+        4,
+        1
+      ]
+    },
+    "sun_charge": {
+      "count": 10,
+      "shape": "circle",
+      "colors": [
+        "#fff6e0"
+      ],
+      "speed": [
+        10,
+        25
+      ],
+      "angle": -90,
+      "spread": 30,
+      "life": 0.5,
+      "size": [
+        2,
+        4
+      ],
+      "alpha": [
+        0.35,
+        0
+      ],
+      "area": "splashRadius",
+      "_note": "heat shimmer rising from the target spot while the petals aim"
+    },
+    "sun_burst": {
+      "count": 10,
+      "shape": "circle",
+      "colors": [
+        "#9a9a8a",
+        "#d9cfb5",
+        "#6f6a5f"
+      ],
+      "speed": [
+        15,
+        40
+      ],
+      "angle": -90,
+      "spread": 50,
+      "life": 0.8,
+      "size": [
+        4,
+        9
+      ],
+      "alpha": [
+        0.6,
+        0
+      ],
+      "area": "splashRadius",
+      "_note": "smoke wisps from the scorched pests"
+    },
+    "frost_pulse": {
+      "ring": {
+        "color": "#9fe8ff",
+        "radiusTo": "range",
+        "life": 0.5,
+        "width": 5,
+        "alpha": [
+          0.8,
+          0
+        ]
+      },
+      "count": 10,
+      "shape": "circle",
+      "colors": [
+        "#ffffff",
+        "#d9f5b8",
+        "#9fe8ff"
+      ],
+      "speed": [
+        40,
+        90
+      ],
+      "spread": 360,
+      "life": 0.6,
+      "size": [
+        5,
+        2
+      ],
+      "shape_note": "mist droplets",
+      "alpha": [
+        0.7,
+        0
+      ]
+    },
+    "frost_ambient": {
+      "rate": 2,
+      "shape": "circle",
+      "colors": [
+        "#ffffff",
+        "#9fe8ff"
+      ],
+      "speed": [
+        8,
+        16
+      ],
+      "angle": -90,
+      "spread": 40,
+      "life": 1.6,
+      "size": [
+        3,
+        6
+      ],
+      "alpha": [
+        0.5,
+        0
+      ],
+      "area": 20,
+      "_note": "cool vapor drifting off the leaves"
+    },
+    "chomp": {
+      "count": 8,
+      "shape": "leaf",
+      "colors": [
+        "#4fae45",
+        "#93d86a"
+      ],
+      "speed": [
+        60,
+        140
+      ],
+      "spread": 180,
+      "angle": -90,
+      "gravity": 300,
+      "life": 0.5,
+      "size": [
+        5,
+        3
+      ],
+      "text": {
+        "value": "CHOMP!",
+        "color": "#ff7aa2",
+        "life": 0.5,
+        "rise": 20
+      }
+    },
+    "mortar_puff": {
+      "count": 6,
+      "shape": "circle",
+      "colors": [
+        "#c49a6c",
+        "#e8d9c0"
+      ],
+      "speed": [
+        20,
+        50
+      ],
+      "angle": -90,
+      "spread": 60,
+      "life": 0.5,
+      "size": [
+        6,
+        10
+      ],
+      "alpha": [
+        0.7,
+        0
+      ]
+    },
+    "pinecone_blast": {
+      "sprite": "fx_explosion",
+      "spriteLife": 0.3,
+      "count": 14,
+      "shape": "seed",
+      "colors": [
+        "#5e3a1f",
+        "#8a5a33",
+        "#c49a6c"
+      ],
+      "speed": [
+        120,
+        240
+      ],
+      "spread": 360,
+      "gravity": 420,
+      "life": 0.55,
+      "size": [
+        4,
+        3
+      ],
+      "shake": 3,
+      "_note": "seed shrapnel. shape 'seed' = small brown oval rotated to its velocity"
+    },
+    "spore_puff": {
+      "count": 5,
+      "shape": "circle",
+      "colors": [
+        "#cfb0ff",
+        "#9b6bd6"
+      ],
+      "speed": [
+        20,
+        60
+      ],
+      "angle": -90,
+      "spread": 70,
+      "life": 0.6,
+      "size": [
+        5,
+        9
+      ],
+      "alpha": [
+        0.8,
+        0
+      ]
+    },
+    "spore_cloud": {
+      "duration": 3,
+      "rate": 12,
+      "shape": "circle",
+      "colors": [
+        "#cfb0ff",
+        "#9b6bd6"
+      ],
+      "speed": [
+        5,
+        15
+      ],
+      "spread": 360,
+      "area": "splashRadius",
+      "life": 1.2,
+      "size": [
+        8,
+        14
+      ],
+      "alpha": [
+        0.5,
+        0
+      ]
+    },
+    "spore_ambient": {
+      "rate": 1.5,
+      "shape": "circle",
+      "colors": [
+        "#cfb0ff"
+      ],
+      "speed": [
+        6,
+        14
+      ],
+      "angle": -90,
+      "spread": 50,
+      "life": 2,
+      "size": [
+        3,
+        5
+      ],
+      "alpha": [
+        0.9,
+        0
+      ],
+      "area": 18
+    },
+    "pest_hit": {
+      "count": 3,
+      "shape": "circle",
+      "colors": [
+        "#ffffff"
+      ],
+      "speed": [
+        40,
+        80
+      ],
+      "spread": 360,
+      "life": 0.15,
+      "size": [
+        3,
+        0
+      ],
+      "flashSprite": 0.06
+    },
+    "pest_death": {
+      "sprite": "fx_splat",
+      "spriteLife": 0.2,
+      "count": 8,
+      "shape": "circle",
+      "colors": [
+        "pestMainColor",
+        "#ffffff"
+      ],
+      "speed": [
+        80,
+        180
+      ],
+      "spread": 360,
+      "gravity": 300,
+      "life": 0.45,
+      "size": [
+        5,
+        1
+      ],
+      "dropCurrency": "icon_sunlight"
+    },
+    "pest_reach_end": {
+      "count": 6,
+      "shape": "leaf",
+      "colors": [
+        "#e8484a"
+      ],
+      "speed": [
+        40,
+        100
+      ],
+      "spread": 120,
+      "angle": -90,
+      "life": 0.6,
+      "size": [
+        5,
+        2
+      ],
+      "shake": 4
+    },
+    "build": {
+      "count": 10,
+      "shape": "square",
+      "colors": [
+        "#8a5a33",
+        "#c49a6c"
+      ],
+      "speed": [
+        60,
+        120
+      ],
+      "angle": -90,
+      "spread": 120,
+      "gravity": 400,
+      "life": 0.5,
+      "size": [
+        4,
+        2
+      ]
+    },
+    "upgrade": {
+      "count": 12,
+      "shape": "leaf",
+      "colors": [
+        "#93d86a",
+        "#4fae45"
+      ],
+      "speed": [
+        30,
+        80
+      ],
+      "angle": -90,
+      "spread": 60,
+      "gravity": 60,
+      "life": 0.8,
+      "size": [
+        5,
+        3
+      ],
+      "_note": "new leaves pop out as the plant grows"
+    },
+    "rain_barrel": {
+      "rate": 0.8,
+      "shape": "circle",
+      "colors": [
+        "#5cc3e8"
+      ],
+      "emitAt": [
+        53,
+        46
+      ],
+      "gravity": 200,
+      "life": 0.5,
+      "size": [
+        2.5,
+        2
+      ]
+    },
+    "plant_grown_dew": {
+      "rate": 0.8,
+      "shape": "circle",
+      "colors": [
+        "#9fe8ff"
+      ],
+      "life": 0.9,
+      "gravity": 80,
+      "size": [
+        2.5,
+        2
+      ],
+      "area": 14,
+      "offsetY": -18,
+      "_note": "a fully grown plant drips dew (it makes Water)"
+    },
+    "bee_pollen": {
+      "rate": 3,
+      "shape": "circle",
+      "colors": [
+        "#ffd23c",
+        "#ffe98a"
+      ],
+      "speed": [
+        4,
+        10
+      ],
+      "angle": 90,
+      "spread": 60,
+      "gravity": 30,
+      "life": 0.8,
+      "size": [
+        2,
+        1
+      ],
+      "alpha": [
+        1,
+        0
+      ],
+      "area": 6
+    },
+    "bird_splash": {
+      "count": 4,
+      "shape": "circle",
+      "colors": [
+        "#5cc3e8",
+        "#bfe8ff"
+      ],
+      "speed": [
+        20,
+        40
+      ],
+      "angle": -90,
+      "spread": 70,
+      "gravity": 160,
+      "life": 0.4,
+      "size": [
+        2.5,
+        1.5
+      ]
+    },
+    "ambient_dandelion": {
+      "screen": true,
+      "rate": 0.6,
+      "shape": "seed",
+      "colors": [
+        "#ffffff",
+        "#f3f0e0"
+      ],
+      "speed": [
+        12,
+        24
+      ],
+      "angle": 10,
+      "spread": 20,
+      "gravity": -2,
+      "life": 9,
+      "size": [
+        5,
+        5
+      ],
+      "alpha": [
+        0.9,
+        0
+      ],
+      "sway": {
+        "amp": 10,
+        "hz": 0.4
+      },
+      "_how": "Dandelion seeds drift across the meadow on the breeze."
+    },
+    "ambient_pollen": {
+      "screen": true,
+      "rate": 1.2,
+      "shape": "circle",
+      "colors": [
+        "#ffe38a",
+        "#ffd23c"
+      ],
+      "speed": [
+        4,
+        10
+      ],
+      "angle": -60,
+      "spread": 120,
+      "gravity": 0,
+      "life": 6,
+      "size": [
+        2,
+        1.5
+      ],
+      "alpha": [
+        0.7,
+        0
+      ]
+    },
+    "ambient_mist": {
+      "screen": true,
+      "rate": 0.4,
+      "shape": "circle",
+      "colors": [
+        "#ffffff"
+      ],
+      "speed": [
+        3,
+        6
+      ],
+      "angle": 0,
+      "spread": 30,
+      "gravity": -1,
+      "life": 10,
+      "size": [
+        40,
+        70
+      ],
+      "alpha": [
+        0.12,
+        0
+      ],
+      "_how": "Soft humid haze drifting under the glass."
+    },
+    "ambient_leaves": {
+      "screen": true,
+      "rate": 0.5,
+      "shape": "leaf",
+      "colors": [
+        "#d9a23a",
+        "#c9702a",
+        "#93d86a"
+      ],
+      "speed": [
+        15,
+        30
+      ],
+      "angle": 60,
+      "spread": 30,
+      "gravity": 8,
+      "life": 8,
+      "size": [
+        7,
+        7
+      ],
+      "spin": [
+        -90,
+        90
+      ],
+      "sway": {
+        "amp": 14,
+        "hz": 0.6
+      }
+    },
+    "ambient_fruitflies": {
+      "screen": true,
+      "rate": 0.3,
+      "shape": "circle",
+      "colors": [
+        "#2a1d12"
+      ],
+      "speed": [
+        20,
+        40
+      ],
+      "angle": 0,
+      "spread": 360,
+      "gravity": 0,
+      "life": 3,
+      "size": [
+        1.6,
+        1.6
+      ],
+      "jitter": 30,
+      "_how": "A few tiny fruit flies zig-zag near the compost decor."
+    },
+    "ambient_spores": {
+      "screen": true,
+      "rate": 0.8,
+      "shape": "circle",
+      "colors": [
+        "#e8dcc0",
+        "#c9b48a"
+      ],
+      "speed": [
+        3,
+        8
+      ],
+      "angle": -90,
+      "spread": 60,
+      "gravity": -2,
+      "life": 7,
+      "size": [
+        2,
+        3
+      ],
+      "alpha": [
+        0.7,
+        0
+      ],
+      "_how": "Fungal spores rising from the rotting logs."
+    },
+    "status_poisoned": {
+      "mode": "cling",
+      "sprite": "fx_spore",
+      "perStack": 1,
+      "maxShown": 6,
+      "orbit": {
+        "rx": 0.3,
+        "ry": 0.2,
+        "offsetY": -0.18,
+        "speedDeg": 35
+      },
+      "size": [
+        9,
+        12
+      ],
+      "pulse": {
+        "amp": 0.12,
+        "hz": 1.4
+      },
+      "popIn": 0.15,
+      "popOut": 0.2,
+      "shedEvery": 0.9,
+      "shedEffect": "spore_shed",
+      "_how": "Visual for the sim's poison stacks. Each stack adds one fx_spore stuck to the pest; they slowly circle its body on a flat ellipse (rx/ry in tiles) with their own phase and a gentle size pulse. A new stack pops in (scale 0 to 1, 0.15s overshoot); an expiring stack shrinks out. While poisoned, the pest sheds a spore every shedEvery seconds (spore_shed). Tint the pest slightly purple (hue-rotate). Real biology: Beauveria fungus spores sticking to the insect's cuticle and releasing more spores. No glow.",
+      "tint": {
+        "color": "#9b6bd6",
+        "alpha": 0.25
+      }
+    },
+    "spore_shed": {
+      "count": 1,
+      "shape": "circle",
+      "colors": [
+        "#cfb0ff",
+        "#e6d6ff"
+      ],
+      "speed": [
+        6,
+        12
+      ],
+      "angle": -90,
+      "spread": 40,
+      "gravity": -4,
+      "life": 1.2,
+      "size": [
+        4,
+        1.5
+      ],
+      "alpha": [
+        0.9,
+        0
+      ]
+    },
+    "sun_focus": {
+      "mode": "code",
+      "duration": 0.5,
+      "spotRadius": [
+        0.6,
+        0.12
+      ],
+      "spotColor": "#fff6c8",
+      "spotAlpha": [
+        0.25,
+        0.95
+      ],
+      "coreColor": "#ffffff",
+      "coneColor": "#fff6c8",
+      "coneAlpha": [
+        0.0,
+        0.22
+      ],
+      "coneWidthAtFlower": 0.35,
+      "flash": {
+        "radius": 0.25,
+        "life": 0.15
+      },
+      "decalLife": 1.5,
+      "_how": "Draw in code, no sprite: (1) a soft wedge from the flower head to the spot, alpha ramps up; (2) an ellipse (ry = 0.45 rx) on the ground whose radius lerps spotRadius[0] to [1] (tiles) while alpha lerps up, white core 40% of its size; (3) on hit a white flash ellipse, then fx_scorch decal under the pests, fading over decalLife. Additive blend ('lighter') is fine for the spot: it is sunlight, not a glow effect.",
+      "coneOrigin": {
+        "spriteX": 32,
+        "spriteY": 22,
+        "_how": "Cone starts at the flower's orange center (sprite px 32,22 of 64), i.e. tower center y - 0.16 tiles. Not above the head."
+      }
+    },
+    "status_chilled": {
+      "mode": "code",
+      "tint": {
+        "color": "#9fe8ff",
+        "alpha": 0.45
+      },
+      "shiver": {
+        "px": 1.5,
+        "hz": 11
+      },
+      "breathEvery": 0.6,
+      "breathEffect": "chill_breath",
+      "speedMult": "from balance (slow)",
+      "_how": "While slowed: draw the pest tinted (sprite tinted with source-atop fill at tint.alpha, cache per sprite), offset x by sin(t*hz*2pi)*px so it shivers, and every breathEvery seconds emit chill_breath from its head (front side). Ends instantly when the slow ends. No sprite overlay, no ice."
+    },
+    "chill_breath": {
+      "count": 2,
+      "shape": "circle",
+      "colors": [
+        "#ffffff",
+        "#e8fbff"
+      ],
+      "speed": [
+        8,
+        16
+      ],
+      "angle": -110,
+      "spread": 30,
+      "gravity": -6,
+      "life": 0.7,
+      "size": [
+        2,
+        6
+      ],
+      "alpha": [
+        0.8,
+        0
+      ],
+      "offsetX": "head"
+    }
+  },
+  "critters": {
+    "_note": "Small animals the game flies/walks around as sprites (not particles, not baked into building art). frames alternate at fps. Sprites face left; mirror with scaleX(-1) when moving right. Positions in px at 64px tile.",
+    "beehive_bees": {
+      "owner": "building_beehive",
+      "frames": [
+        "critter_bee",
+        "critter_bee_flap"
+      ],
+      "fps": 12,
+      "size": 20,
+      "count": {
+        "lv1": 3,
+        "lv2": 4,
+        "lv3": 6
+      },
+      "home": [
+        32,
+        50
+      ],
+      "behavior": "forage",
+      "targets": "grown_or_growing_plots",
+      "speed": [
+        22,
+        32
+      ],
+      "wobble": {
+        "amp": 8,
+        "hz": 0.5
+      },
+      "bob": {
+        "amp": 3,
+        "hz": 1.2
+      },
+      "hoverSeconds": [
+        3,
+        6
+      ],
+      "hoverEffect": "bee_pollen",
+      "restSeconds": [
+        2,
+        5
+      ],
+      "_how": "Each bee leaves the hive door, flies a curved path to a random plot that has a plant, hovers over the flower while emitting bee_pollen, then flies back in and rests. This shows the Beehive's growth bonus (pollination). Only in the garden scene, not in matches.",
+      "setting": {
+        "key": "gardenCritters",
+        "default": true,
+        "_how": "One Settings toggle for all garden critters (bees and birds). Off = none spawn and no critter sounds play. Building/decoration bonuses still apply."
+      },
+      "sound": {
+        "id": "bee_buzz",
+        "mode": "proximity",
+        "radiusPx": 140,
+        "maxVolume": 0.35,
+        "fadeSeconds": 0.3,
+        "_how": "TODO(audio): buzz is silent unless the cursor (or last touch point on mobile) is within radiusPx of a bee; volume scales with distance to the nearest bee. One looping voice total, never one per bee. Off when gardenCritters is off or SFX volume is 0."
+      },
+      "arcHeight": [
+        15,
+        35
+      ],
+      "_feel": "Lazy and calm (Aaron: the first version was too aggressive). Slow curved flights, long gentle hovers, never darting. Only the wing frames are fast."
+    },
+    "birdbath_bird": {
+      "owner": "deco_birdbath",
+      "frames": {
+        "perch": [
+          "critter_bird_perch"
+        ],
+        "peck": [
+          "critter_bird_peck"
+        ],
+        "fly": [
+          "critter_bird_fly",
+          "critter_bird_fly2"
+        ]
+      },
+      "fps": 10,
+      "size": 26,
+      "count": {
+        "min": 1,
+        "max": 2
+      },
+      "perchAt": [
+        [
+          20,
+          22
+        ],
+        [
+          44,
+          22
+        ]
+      ],
+      "behavior": "resident",
+      "peckEverySeconds": [
+        1,
+        3
+      ],
+      "peckSeconds": 0.35,
+      "speed": [
+        120,
+        160
+      ],
+      "splash": "bird_splash",
+      "setting": {
+        "key": "gardenCritters",
+        "default": true,
+        "_how": "One Settings toggle for all garden critters (bees and birds). Off = none spawn and no critter sounds play. Building/decoration bonuses still apply."
+      },
+      "sound": {
+        "id": "bird_chirp",
+        "mode": "proximity",
+        "radiusPx": 160,
+        "maxVolume": 0.3,
+        "_how": "TODO(audio): short chirps only while perched, at random 2-5s gaps, and only when the cursor or last touch point is within radiusPx. Off when gardenCritters is off."
+      },
+      "_how": "Aaron: there is ALWAYS at least one bird at the birdbath. A resident sparrow lives on the rim: it perches, pecks/drinks (bird_splash each peck), and every 6-12s flutters a short hop to the other perch spot (fly frames, 0.5s arc). Now and then a second visitor bird flies in from off screen, stays 6-12s, and flies off. Never zero birds while gardenCritters is on. Garden scene only.",
+      "hopEverySeconds": [
+        6,
+        12
+      ],
+      "hopSeconds": 0.5,
+      "visitorEverySeconds": [
+        20,
+        40
+      ],
+      "visitorStaySeconds": [
+        6,
+        12
+      ]
+    }
+  },
+  "nearbySounds": {
+    "_note": "Ambient 'nearby' sounds. Each emitter is silent until the listener point is within radiusPx; volume = maxVolume * (1 - dist/radiusPx)^2, faded over 0.3s. Listener = mouse cursor on desktop, last touch point on mobile (fades out 3s after the finger lifts). Rules: max 4 nearby voices at once (closest win), one voice per sound id (pick the closest emitter, never stack). Setting 'nearbySounds' (default on) turns them all off; SFX volume also scales them. Garden critter sounds also stop when gardenCritters is off. Sound ids are for the audio module (sfx.js) to synthesize. TODO(audio) for all.",
+    "setting": {
+      "key": "nearbySounds",
+      "default": true
+    },
+    "garden": {
+      "beehive": {
+        "owner": "building_beehive",
+        "sound": "bee_buzz",
+        "radiusPx": 140,
+        "maxVolume": 0.35,
+        "_how": "Loop. Measured from the nearest flying bee, else the hive door."
+      },
+      "birdbath": {
+        "owner": "deco_birdbath",
+        "sound": "bird_chirp",
+        "radiusPx": 160,
+        "maxVolume": 0.3,
+        "_how": "Chirps only come from a bird that is actually perched there (each bird is its own emitter; one voice for the closest). Since a resident bird is always present, this is effectively always available near the bath. Soft splash on each peck. Off when gardenCritters or nearbySounds is off."
+      },
+      "rain_barrel": {
+        "owner": "building_rain_barrel",
+        "sound": "water_trickle",
+        "radiusPx": 130,
+        "maxVolume": 0.3,
+        "_how": "Loop: soft trickle plus a drip on each rain_barrel particle."
+      },
+      "drip_irrigation": {
+        "owner": "building_drip_irrigation",
+        "sound": "drip",
+        "radiusPx": 120,
+        "maxVolume": 0.25,
+        "_how": "Random single drips, 0.6-1.4s apart."
+      },
+      "worm_bin": {
+        "owner": "building_worm_bin",
+        "sound": "soil_squish",
+        "radiusPx": 100,
+        "maxVolume": 0.2,
+        "_how": "Rare soft squish, 4-8s apart."
+      },
+      "greenhouse": {
+        "owner": "building_greenhouse",
+        "sound": "glass_tick",
+        "radiusPx": 120,
+        "maxVolume": 0.15,
+        "_how": "Occasional glass tick as the panes warm, plus a faint vent-fan whir."
+      },
+      "cold_frame": {
+        "owner": "building_cold_frame",
+        "sound": "glass_tick",
+        "radiusPx": 90,
+        "maxVolume": 0.12,
+        "_how": "Occasional glass tick."
+      },
+      "scarecrow": {
+        "owner": "deco_scarecrow",
+        "sound": "wood_creak",
+        "radiusPx": 110,
+        "maxVolume": 0.2,
+        "_how": "Slow creak, 5-9s apart, with a straw rustle."
+      },
+      "trellis_arch": {
+        "owner": "deco_trellis_arch",
+        "sound": "leaf_rustle",
+        "radiusPx": 110,
+        "maxVolume": 0.2,
+        "_how": "Leaf rustle loop, gentle."
+      },
+      "plot_grown": {
+        "owner": "plot_*_3",
+        "sound": "leaf_rustle",
+        "radiusPx": 90,
+        "maxVolume": 0.15,
+        "_how": "Any fully grown bed rustles; one voice for the closest."
+      },
+      "plot_growing": {
+        "owner": "plot_*_1|2",
+        "sound": "soil_crackle",
+        "radiusPx": 80,
+        "maxVolume": 0.1,
+        "_how": "Very soft soil crackle while a bed is growing."
+      },
+      "lawn_wind": {
+        "owner": "scene",
+        "sound": "wind_soft",
+        "radiusPx": 0,
+        "maxVolume": 0.08,
+        "_how": "Not positional: always-on bed of wind and distant birds at this low volume, under the music.",
+        "positional": false
+      }
+    },
+    "match": {
+      "water": {
+        "owner": "tile_water*",
+        "sound": "stream_babble",
+        "radiusPx": 150,
+        "maxVolume": 0.25,
+        "_how": "Loop from the closest water tile."
+      },
+      "bridge": {
+        "owner": "tile_bridge_*",
+        "sound": "wood_creak",
+        "radiusPx": 120,
+        "maxVolume": 0.25,
+        "_how": "Creak when a pest is on the bridge; silent otherwise."
+      },
+      "start_burrow": {
+        "owner": "tile_path_start_*",
+        "sound": "dirt_rumble",
+        "radiusPx": 140,
+        "maxVolume": 0.25,
+        "_how": "Low rumble that swells in the 2s before a wave spawns from that burrow."
+      },
+      "end_bed": {
+        "owner": "tile_path_end_*",
+        "sound": "leaf_rustle",
+        "radiusPx": 120,
+        "maxVolume": 0.15,
+        "_how": "Gentle rustle of the veggie bed."
+      },
+      "tower_frostmint": {
+        "owner": "tower_frostmint",
+        "sound": "cool_hiss",
+        "radiusPx": 110,
+        "maxVolume": 0.18,
+        "_how": "Soft vapor hiss loop (menthol vapor), only while it has targets."
+      },
+      "tower_spore_puffer": {
+        "owner": "tower_spore_puffer",
+        "sound": "spore_soft",
+        "radiusPx": 100,
+        "maxVolume": 0.15,
+        "_how": "Tiny puffs when its spore_ambient particles emit."
+      },
+      "tower_snapjaw": {
+        "owner": "tower_snapjaw",
+        "sound": "jaw_creak",
+        "radiusPx": 90,
+        "maxVolume": 0.15,
+        "_how": "Leaf creak as the trap re-opens after a bite."
+      },
+      "tower_sunburst_daisy": {
+        "owner": "tower_sunburst_daisy",
+        "sound": "petal_rustle",
+        "radiusPx": 90,
+        "maxVolume": 0.12,
+        "_how": "Petal rustle while turning to track a target."
+      },
+      "pest_crawl": {
+        "owner": "enemy_*",
+        "sound": "crawl_patter",
+        "radiusPx": 100,
+        "maxVolume": 0.15,
+        "_how": "Closest pest only: patter for bugs, slime squelch for snail/slug, dig for mole, wing buzz for locust.",
+        "perEnemy": {
+          "aphid": "crawl_patter",
+          "caterpillar": "crawl_patter",
+          "beetle": "shell_patter",
+          "locust": "wing_buzz",
+          "garden_snail": "slime_squelch",
+          "slug": "slime_squelch",
+          "mole": "dig_scrape"
+        }
+      }
+    },
+    "_theme": "NO MAGIC: every nearby sound is a real recorded-style garden noise (buzz, chirp, drip, creak, rustle, squelch, scrape). No chimes, shimmer, sparkle, whoosh-glitter or synth pads."
+  }
+}

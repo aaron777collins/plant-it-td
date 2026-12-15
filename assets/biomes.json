@@ -1,0 +1,109 @@
+{
+  "_note": "Visual identity per course biome (balance.json courses.biomes). The renderer rasterizes every tile_* sprite once per biome with the 3 grass colors swapped (same string replace as POT_SKINS), so all terrain edges, paths and decor blend into that biome's grass. decor = extra decor tiles the generator may scatter in that biome (on top of the shared rock/bush/tree/etc). ambient = particles.json effect emitted over the whole map. tint = CSS color for the match backdrop outside the map and the course card. All real, no magic.",
+  "grassColors": [
+    "#4fae45",
+    "#93d86a",
+    "#2f7a3a"
+  ],
+  "biomes": {
+    "meadow": {
+      "name": "Backyard Meadow",
+      "grass": [
+        "#4fae45",
+        "#93d86a",
+        "#2f7a3a"
+      ],
+      "decor": [
+        "tile_flowerbed",
+        "tile_tallgrass"
+      ],
+      "ambient": "ambient_dandelion",
+      "tint": "#7cc35a"
+    },
+    "veggie": {
+      "name": "Veggie Patch",
+      "grass": [
+        "#72b23e",
+        "#b8dd6c",
+        "#447a28"
+      ],
+      "decor": [
+        "tile_cabbage",
+        "tile_carrots"
+      ],
+      "ambient": "ambient_pollen",
+      "tint": "#93b94e"
+    },
+    "greenhouse": {
+      "name": "Greenhouse",
+      "grass": [
+        "#3fae6a",
+        "#88dca2",
+        "#22764a"
+      ],
+      "decor": [
+        "tile_seed_tray",
+        "tile_pot_stack"
+      ],
+      "ambient": "ambient_mist",
+      "tint": "#7fcfb0"
+    },
+    "orchard": {
+      "name": "Orchard Row",
+      "grass": [
+        "#8db63f",
+        "#cfe07a",
+        "#5c7d2a"
+      ],
+      "decor": [
+        "tile_fruit_tree",
+        "tile_fallen_apples"
+      ],
+      "ambient": "ambient_leaves",
+      "tint": "#b4c25a"
+    },
+    "compost": {
+      "name": "Compost Heap",
+      "grass": [
+        "#7f9a45",
+        "#b9c47a",
+        "#4d6030"
+      ],
+      "decor": [
+        "tile_compost_pile",
+        "tile_peels"
+      ],
+      "ambient": "ambient_fruitflies",
+      "tint": "#8a7a4a"
+    },
+    "hedge": {
+      "name": "Wild Hedge",
+      "grass": [
+        "#3a9a44",
+        "#7cc866",
+        "#1d5e2d"
+      ],
+      "decor": [
+        "tile_hedge",
+        "tile_bramble"
+      ],
+      "ambient": "ambient_leaves",
+      "tint": "#4f8f4a"
+    },
+    "rotwood": {
+      "name": "Rotwood Hollow",
+      "grass": [
+        "#5a8a4a",
+        "#93b07a",
+        "#33503a"
+      ],
+      "decor": [
+        "tile_rotten_log",
+        "tile_fern",
+        "tile_mushrooms"
+      ],
+      "ambient": "ambient_spores",
+      "tint": "#5e6f52"
+    }
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "_note": "All player-facing text for Plant It Tower Defense! Keys are stable; numbers in {braces} are filled by code. Items marked _guess depend on final balance/design.",
+  "game": {
+    "title": "Plant It Tower Defense!",
+    "shortTitle": "Plant It!",
+    "tagline": "Grow your garden. Guard your garden.",
+    "taglineAlt": [
+      "Bugs beware: this garden bites back.",
+      "Water. Wait. Win.",
+      "Every seed is a soldier."
+    ],
+    "credits": "Made with sunshine, soil and a single HTML file.",
+    "version": "v{version}"
+  },
+  "menu": {
+    "play": "Defend!",
+    "garden": "My Garden",
+    "settings": "Settings",
+    "continue": "Keep Growing",
+    "newGame": "Fresh Soil",
+    "newGameConfirm": "Dig up everything and start over? Your garden and seeds will be lost.",
+    "back": "Back",
+    "quit": "Back to Garden",
+    "pressToStart": "Tap anywhere to start"
+  },
+  "settings": {
+    "title": "Settings",
+    "music": "Music",
+    "sfx": "Sound effects",
+    "on": "On",
+    "off": "Off",
+    "showRange": "Always show tower range",
+    "reduceMotion": "Reduce motion",
+    "resetSave": "Reset save",
+    "resetConfirm": "This deletes your whole garden. Are you sure?",
+    "exportSave": "Copy save code",
+    "importSave": "Paste save code",
+    "saved": "Saved!",
+    "gardenCritters": "Garden critters",
+    "gardenCrittersHint": "Show the bees and birds in your garden. Their sounds only play when your cursor is near them.",
+    "nearbySounds": "Nearby sounds",
+    "nearbySoundsHint": "Things near your cursor or finger make little sounds: bees, water, creaky bridges, pests."
+  },
+  "currency": {
+    "seeds": "Seeds",
+    "seedsDesc": "Earned by winning defenses. Spend them in your garden.",
+    "sunlight": "Sunlight",
+    "sunlightDesc": "Energy your plants make from photosynthesis during a defense. Spend it to plant and grow towers. Squashed pests also add nutrients.",
+    "water": "Water",
+    "waterDesc": "Made by grown plants and your Rain Barrel. Spend it to permanently strengthen towers or finish growing a plant.",
+    "hearts": "Hearts",
+    "heartsDesc": "Your garden's health. Lose them all and the pests win."
+  },
+  "hud": {
+    "wave": "Wave {n}/{total}",
+    "nextWave": "Send next wave",
+    "nextWaveEarly": "Send early (+{bonus} Sunlight)",
+    "speed1": "Normal speed",
+    "speed2": "Double speed",
+    "pause": "Paused",
+    "resume": "Resume",
+    "incoming": "Pests incoming!",
+    "bossIncoming": "A Mole is digging this way!",
+    "flying": "Flying",
+    "armored": "Armored",
+    "notEnoughSunlight": "Not enough Sunlight",
+    "cantPlaceHere": "Can't plant here",
+    "lastHeart": "Last heart! Hold the line!"
+  },
+  "tower": {
+    "build": "Plant",
+    "upgrade": "Grow (Level {level})",
+    "maxLevel": "Fully grown",
+    "sell": "Dig up (+{refund})",
+    "target": "Target",
+    "targetFirst": "First",
+    "targetLast": "Last",
+    "targetStrong": "Strongest",
+    "targetClose": "Closest",
+    "damage": "Damage",
+    "range": "Range",
+    "speed": "Speed",
+    "locked": "Grow its seed packet in your garden to unlock",
+    "cost": "{cost} Sunlight",
+    "permLevel": "Level {level}/{cap}"
+  },
+  "towers": {
+    "thornling": {
+      "name": "Thornling",
+      "role": "Rapid shooter",
+      "desc": "A prickly little sprout that spits thorns as fast as it can.",
+      "upgrades": [
+        "Hardened Thorns",
+        "Twin Pressure Chambers",
+        "Rapid Refill"
+      ],
+      "science": "Thornling pumps water into sealed chambers behind each thorn. When the pressure gets high enough, the chamber splits and flings a hardened thorn, the same trick squirting cucumbers use to launch their seeds. Then it refills and fires again.",
+      "upgradeDesc": [
+        "More lignin in each thorn makes it harder and sharper.",
+        "A second chamber lets it fire two thorns for every refill.",
+        "Faster water uptake means shorter waits between shots."
+      ]
+    },
+    "sunburst_daisy": {
+      "name": "Sunburst Daisy",
+      "role": "Splash damage",
+      "desc": "Its mirror-like petals focus sunlight into a scorching hot spot that cooks whole groups of pests.",
+      "upgrades": [
+        "Wider Petal Dish",
+        "Glossier Petals",
+        "Sun Tracking"
+      ],
+      "science": "Its glossy, curved petals work like a satellite dish for sunlight, the way arctic poppies focus the sun to warm their centers. The flower head aims that focused light at the ground, making a hot spot that scorches every pest standing in it.",
+      "upgradeDesc": [
+        "A bigger dish makes a bigger hot spot.",
+        "Shinier petals reflect more light, so the spot gets hotter.",
+        "The flower head follows the sun, so it heats up faster."
+      ]
+    },
+    "frostmint": {
+      "name": "Frostmint",
+      "role": "Slows pests",
+      "desc": "Puffs out menthol vapor that tricks bugs' nerves into feeling freezing cold, so they slow to a crawl.",
+      "upgrades": [
+        "Denser Oil Glands",
+        "Finer Mist",
+        "Deep Chill"
+      ],
+      "science": "Frostmint's leaf glands are packed with menthol, the chemical that makes mint feel cold. It switches on the cold-sensing nerves of insects and slugs, so they feel chilled and sluggish even though the air isn't cold at all. The fast-evaporating oils do cool things down a little too.",
+      "upgradeDesc": [
+        "More menthol in each puff.",
+        "Finer vapor spreads over a wider area.",
+        "The nerve effect wears off more slowly."
+      ]
+    },
+    "snapjaw": {
+      "name": "Snapjaw",
+      "role": "Close-range crusher",
+      "desc": "Short reach, big bite. Its jaws snap shut fast enough to crack shells.",
+      "upgrades": [
+        "Faster Signals",
+        "Stiffer Lobes",
+        "Digestive Enzymes"
+      ],
+      "science": "Tiny trigger hairs inside its jaws send electrical signals through the leaf when a pest brushes them. The curved lobes flip shut in a fraction of a second, the same snap a Venus flytrap uses. Its digestive enzymes then soften shells, so armor doesn't save the pest for long.",
+      "upgradeDesc": [
+        "Quicker nerve-like signals mean quicker bites.",
+        "Tougher leaves bite harder, even through armor.",
+        "Enzymes keep working on bitten pests for extra damage."
+      ]
+    },
+    "pinecone_mortar": {
+      "name": "Pinecone Mortar",
+      "role": "Long-range artillery",
+      "desc": "Lobs drying pinecones that crack open on landing and spray seed shrapnel.",
+      "upgrades": [
+        "Denser Cones",
+        "Springier Stalk",
+        "Seed Shrapnel"
+      ],
+      "science": "Like the sandbox tree, whose drying seed pods snap open hard enough to throw seeds dozens of meters, Pinecone Mortar's cones dry out under tension. Its springy stalk flings each cone in a high arc, and when it lands the stressed scales burst apart and spray hard seeds in every direction.",
+      "upgradeDesc": [
+        "Heavier cones hit harder.",
+        "More spring throws cones farther.",
+        "Cones burst into extra seed pellets that hit everything nearby."
+      ]
+    },
+    "spore_puffer": {
+      "name": "Spore Puffer",
+      "role": "Poison cloud",
+      "desc": "A puffball fungus whose spores grow straight through bug shells. Armor doesn't help.",
+      "upgrades": [
+        "More Spores",
+        "Lingering Cloud",
+        "Aggressive Strain"
+      ],
+      "science": "Spore Puffer is a fungus, not a plant. When its cap squeezes, it blows out a cloud of spores of an insect-killing fungus, like the real Beauveria bassiana. The spores sprout and grow right through shells and skin, so armored pests get no protection.",
+      "upgradeDesc": [
+        "Each puff releases more spores.",
+        "Smaller spores hang in the air longer.",
+        "The fungus grows faster and does more damage."
+      ]
+    }
+  },
+  "enemies": {
+    "aphid": {
+      "name": "Aphid",
+      "desc": "Tiny, quick and never alone."
+    },
+    "caterpillar": {
+      "name": "Caterpillar",
+      "desc": "Hungry, steady, and surprisingly tough."
+    },
+    "beetle": {
+      "name": "Beetle",
+      "desc": "Hard shell. Shrugs off weak hits.",
+      "tag": "Armored"
+    },
+    "locust": {
+      "name": "Locust",
+      "desc": "Flies right over the path. Only some plants can reach it.",
+      "tag": "Flying"
+    },
+    "garden_snail": {
+      "name": "Garden Snail",
+      "desc": "Slow, with a thick shell that blocks part of every hit.",
+      "tag": "Armored"
+    },
+    "slug": {
+      "name": "Slug",
+      "desc": "Slowly heals itself. Finish it fast.",
+      "tag": "Regenerates"
+    },
+    "mole": {
+      "name": "Mole",
+      "desc": "Pops up from below and takes a lot of squashing.",
+      "tag": "Boss"
+    }
+  },
+  "garden": {
+    "title": "My Garden",
+    "plant": "Plant",
+    "water": "Water",
+    "unlockPlot": "Clear plot ({cost} Seeds)",
+    "plotLocked": "Overgrown plot",
+    "chooseSeed": "Choose a seed packet",
+    "growing": "Growing... {time} left",
+    "ready": "Fully grown! Making Water",
+    "withered": "This one dried out. It will perk up when you visit.",
+    "rainBarrel": "Rain Barrel",
+    "rainBarrelDesc": "Collects Water while you're away.",
+    "upgradeBarrel": "Bigger barrel ({cost} Water)",
+    "barrelFull": "Barrel full!",
+    "newTower": "New tower unlocked: {name}!",
+    "towerLevelUp": "{name} grew stronger! (Garden level {level})",
+    "seedPacket": "{name} Seed Packet",
+    "welcomeBack": "Welcome back! While you were away your garden collected {water} Water and {seeds} Seeds.",
+    "empty": "Bare soil. Plant something!",
+    "levelUp": "Strengthen ({cost} Water)",
+    "wateringCan": "Finish growing now ({cost} Water)"
+  },
+  "match": {
+    "selectLevel": "Pick a patch to defend",
+    "start": "Start defense",
+    "victory": "Garden saved!",
+    "victorySub": "The pests have fled.",
+    "defeat": "The pests got through...",
+    "defeatSub": "Your plants will grow back stronger.",
+    "reward": "+{seeds} Seeds",
+    "perfect": "Perfect! No hearts lost.",
+    "starsEarned": "{stars} of 3 stars",
+    "retry": "Try again",
+    "toGarden": "Back to Garden",
+    "nextLevel": "Next patch"
+  },
+  "tutorial": [
+    "Pests are coming for your garden! Plant towers beside the path to stop them.",
+    "Tap a dirt spot, then pick a plant. Planting costs Sunlight.",
+    "Squash pests to earn more Sunlight. Tap a plant to grow it stronger.",
+    "If a pest reaches the end, you lose a Heart.",
+    "Win to earn Seeds. Spend them in your garden to unlock new towers!",
+    "Grown plants keep making Water, even while you're away. Use it to make your towers stronger for good!"
+  ],
+  "tips": [
+    "Frostmint plus Sunburst Daisy is a deadly combo for crowds: slow them down, then splash them.",
+    "Locusts fly. Thornlings and Pinecone Mortars can hit them.",
+    "Slugs heal over time. Spore Puffer's fungus keeps them from recovering.",
+    "Sending a wave early earns bonus Sunlight.",
+    "Water your plots to speed up growing.",
+    "Spore Puffer's fungus ignores armor, great against Beetles and Snails.",
+    "Snapjaw's enzymes soften shells, so armored pests are no problem."
+  ],
+  "_theme": "NO MAGIC. Every ability is a real biological or physical process: photosynthesis, turgor pressure, focused sunlight, evaporative cooling, snap-buckling leaves, spores. Never describe glows, spells, enchantments or energy blasts.",
+  "buildings": {
+    "rain_barrel": {
+      "name": "Rain Barrel",
+      "desc": "Collects rainwater while you're away."
+    },
+    "beehive": {
+      "name": "Beehive",
+      "desc": "Bees pollinate your garden so plants grow 15% faster."
+    },
+    "drip_irrigation": {
+      "name": "Drip Irrigation",
+      "desc": "Drips water straight to the roots, so nothing is wasted. +15% Water."
+    },
+    "worm_bin": {
+      "name": "Worm Bin",
+      "desc": "Worms turn scraps into rich compost. Compost costs 10% less."
+    },
+    "cold_frame": {
+      "name": "Cold Frame",
+      "desc": "A glass box that traps the sun's heat, so you can grow in one more plot."
+    },
+    "greenhouse": {
+      "name": "Greenhouse",
+      "desc": "A warm glass house with room for two more plots."
+    }
+  },
+  "decorations": {
+    "scarecrow": {
+      "name": "Scarecrow",
+      "desc": "Purely for looks. The birds aren't fooled, but it's charming."
+    },
+    "birdbath": {
+      "name": "Birdbath",
+      "desc": "A stone bath for visiting birds."
+    },
+    "trellis_arch": {
+      "name": "Trellis Arch",
+      "desc": "A wooden arch covered in climbing roses."
+    },
+    "sundial": {
+      "name": "Sundial",
+      "desc": "Tells the time using the sun's shadow."
+    }
+  },
+  "skins": {
+    "terracotta": "Terracotta Pot",
+    "glazed_blue": "Glazed Blue Pot",
+    "mossy_stone": "Mossy Stone Pot",
+    "copper": "Copper Pot",
+    "golden_clay": "Golden Clay Pot",
+    "applyAll": "Use on all towers",
+    "equipped": "Equipped"
+  },
+  "milestone": {
+    "title": "Milestone reached!",
+    "body": "You cleared course {course}! Your rewards:",
+    "blueprint": "Blueprint: {name}",
+    "blueprintDesc": "Build it in your garden with Seeds.",
+    "skin": "New pot: {name}",
+    "decoration": "New decoration: {name}",
+    "build": "Build ({cost} Seeds)",
+    "place": "Place in garden"
+  },
+  "tracks": {
+    "title": "Strengthen {name}",
+    "cost": "{cost} Water",
+    "level": "Level {level}/{max}",
+    "maxed": "Maxed out",
+    "power": {
+      "name": "Power",
+      "desc": "+8% damage per level."
+    },
+    "reach": {
+      "name": "Reach",
+      "desc": "+5% range per level."
+    },
+    "special": {
+      "thornling": {
+        "name": "Hardened Thorns",
+        "desc": "More lignin in each thorn. +1 armor pierce per level."
+      },
+      "frostmint": {
+        "name": "Stronger Oil",
+        "desc": "More menthol in each puff. Pests slow 3% more per level."
+      },
+      "spore_puffer": {
+        "name": "Spore Load",
+        "desc": "Bigger puffs. The spore cloud gets wider and lasts longer."
+      },
+      "sunburst_daisy": {
+        "name": "Polished Petals",
+        "desc": "Shinier petals focus sunlight faster. Shorter charge time."
+      },
+      "snapjaw": {
+        "name": "Quick Reset",
+        "desc": "The jaws reopen faster. +6% bite rate per level."
+      },
+      "pinecone_mortar": {
+        "name": "Denser Cones",
+        "desc": "Heavier cones scatter seed shrapnel farther. +0.1 splash radius per level."
+      }
+    }
+  }
+}

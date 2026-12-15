@@ -1,0 +1,9 @@
+# Handoff archives and build artifacts stay out of the repo
+*.zip
+node_modules/
+dist/
+_site/
+_site*/
+*.log
+.DS_Store
+Thumbs.db

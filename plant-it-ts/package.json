@@ -1,0 +1,27 @@
+{
+  "name": "plant-it-td",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plant It Tower Defense! Modular JavaScript (ES modules, JSDoc types checked by tsc) that compiles into one self-contained offline HTML file.",
+  "type": "module",
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --dev --watch",
+    "typecheck": "tsc -p jsconfig.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.js\" \"tools/**/*.mjs\"",
+    "todos": "node tools/todos.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.0.0"
+  }
+}

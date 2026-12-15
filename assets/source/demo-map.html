@@ -1,0 +1,28 @@
+<body style="margin:0"><script src="sp.js"></script><div id=w style="position:relative;width:768px;height:576px"></div><script>
+const rows=[
+"S..ss...W.T.",
+"1-2sss..WW..",
+"..|.ss...W.B",
+"b.|.....bW..",
+".m|.ooo..W..",
+"..4---5ooW..",
+"T...b.|WWWW.",
+"..f...6====E",
+".......WWWW."];
+// path codes
+const P0={'S':'tile_path_start_s','E':'tile_path_end_w','-':'tile_path_h','|':'tile_path_v','1':'tile_path_ne','2':'tile_path_sw','4':'tile_path_ne','5':'tile_path_sw','6':'tile_path_ne','=':'tile_bridge_h'};
+const D={'#':'tile_grass','T':'tile_tree','B':'tile_bush','k':'tile_stump','m':'tile_mushrooms','f':'tile_flowerbed','b':'tile_buildspot','.':'tile_grass'};
+const T={'W':'water','s':'sand','o':'stone'};
+const at=(x,y)=>(rows[y]||'')[x];
+const same=(c,x,y)=>{const d=at(x,y);return d===c||(c==='W'&&d==='=')};
+const put=(id,x,y,s=64,flip)=>{const d=document.createElement('div');d.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;line-height:0;${flip?'transform:scaleX(-1)':''}`;d.innerHTML=SPRITES[id]||'';const v=d.firstChild;v&&(v.setAttribute('width',s),v.setAttribute('height',s));w.appendChild(d)};
+rows.forEach((r,y)=>[...r].forEach((c,x)=>{let id;
+ if(T[c]){const m=(same(c,x,y-1)?'n':'')+(same(c,x+1,y)?'e':'')+(same(c,x,y+1)?'s':'')+(same(c,x-1,y)?'w':'');id=`tile_${T[c]}_${m||'none'}`}
+ else if(c==='='){const m=(same('W',x,y-1)?'n':'')+(same('W',x+1,y)?'e':'')+(same('W',x,y+1)?'s':'')+(same('W',x-1,y)?'w':'');id=`tile_bridge_h_${m||'none'}`}
+ else id=P0[c]||D[c]||'tile_grass';
+ if(c==='.'&&(x*7+y*3)%11===0)id='tile_grass_flowers';
+ put(id,x*64,y*64);
+ const cc=c==='='?'W':c; if(T[cc]){for(const [k,dx,dy] of [['ne',1,-1],['nw',-1,-1],['se',1,1],['sw',-1,1]]){if(same(cc,x+dx,y)&&same(cc,x,y+dy)&&!same(cc,x+dx,y+dy))put(`tile_${T[cc]}_notch_${k}`,x*64,y*64)}}}));
+put('tower_thornling',0,192);put('tower_frostmint',256,384);put('tower_sunburst_daisy',704,320);
+put('enemy_aphid',70,64,48,1);put('enemy_beetle',130,170,52);put('enemy_caterpillar',220,322,52,1);put('enemy_slug',500,452,50,1);put('tower_snapjaw',512,192);put('tower_pinecone_mortar',256,128);put('tower_spore_puffer',64,384);put('enemy_locust',300,80,52,1);
+</script>

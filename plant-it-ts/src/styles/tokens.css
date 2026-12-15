@@ -1,0 +1,15 @@
+/* Design tokens. Values come from the art kits (--pk-*); alias them here so components never hard-code a colour.
+   TODO(styles): add spacing scale, motion durations/easings, z-index scale, breakpoints. */
+:root {
+  --c-ink: var(--pk-ink, #2a1d12);
+  --c-paper: var(--pk-paper, #fffaf0);
+  --c-leaf: var(--pk-leaf, #4fae45);
+  --c-sun: var(--pk-sun, #ffc23c);
+  --c-danger: var(--pk-red, #e8484a);
+  --font-display: var(--pk-disp, 'Fredoka', sans-serif);
+  --font-body: var(--pk-body, 'Nunito', system-ui, sans-serif);
+  --outline: 2.5px solid var(--c-ink);
+  --radius-pill: 999px;
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: 120ms;
+}

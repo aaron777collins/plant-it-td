@@ -1,0 +1,195 @@
+/* =====================================================================================================
+   GARDEN SCENE + premium UI pass (Aaron: "doesn't look like a plot… I want the game to feel fun but premium").
+   Rules for the look (keep these when you extend it):
+     • The garden is a place, not a menu: lawn texture, one raised wooden bed, soil plots, wooden tags.
+     • No flat dark-green blocks. Depth comes from soft layered shadows + gentle gradients, never hard black.
+     • One warm light from the top-left: highlights on top edges, shadows down-right.
+     • Cream "paper" panels with a thin ink hairline and a big soft shadow; chunky buttons keep their bottom lip.
+   Colours come from 00-palette.css (art thread). Coordinate palette changes with the art thread.
+   ===================================================================================================== */
+
+/* Global look (fonts, buttons, panels, pills, sky background) = art thread's 20-theme.css. This file only adds the
+   garden SCENE classes (.garden-scene, .bed, .plot, .tag, .rush, .yard, .tracks) and loads after the theme. */
+.icon-sm { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* ---------- layout ---------- */
+.garden-layout { padding: 12px; gap: 14px; grid-template-columns: 1fr minmax(260px, 340px); align-items: start; }
+
+/* ---------- the scene: lawn ---------- */
+.garden-scene {
+  position: relative; border-radius: 26px; padding: 26px 22px 18px; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  background:
+    radial-gradient(130% 90% at 50% 40%, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0) 60%),
+    radial-gradient(160% 120% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(18, 50, 25, 0.35) 100%),
+    var(--flowers) 23px 41px / 192px 160px, var(--lawn) 0 0 / 64px 64px, var(--pit-leaf-500);
+  box-shadow: 0 2px 0 rgba(42, 29, 18, 0.85), 0 22px 40px -18px rgba(31, 77, 43, 0.6), inset 0 0 0 2px rgba(42, 29, 18, 0.85),
+    inset 0 3px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ---------- the raised wooden bed ---------- */
+.bed {
+  position: relative; padding: 18px; border-radius: 20px; width: min(100%, 860px);
+  /* soil inside, planks around (border-image-free: layered gradients) */
+  background:
+    radial-gradient(90% 70% at 30% 20%, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0) 60%),
+    repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.05) 0 6px, rgba(0, 0, 0, 0) 6px 14px),
+    linear-gradient(180deg, #6b4427 0%, #5a3820 100%);
+  box-shadow:
+    0 0 0 9px #b07443, 0 0 0 11px var(--pit-ink),           /* plank frame + ink outline */
+    0 3px 0 11px var(--pit-ink), 0 26px 30px -6px rgba(20, 45, 22, 0.55), /* lip + cast shadow on the lawn */
+    inset 0 6px 14px rgba(0, 0, 0, 0.35);                  /* soil sits below the planks */
+  margin: 11px;
+}
+.bed::before { /* plank highlight on the top edge */
+  content: ''; position: absolute; left: -9px; right: -9px; top: -9px; height: 4px; border-radius: 4px;
+  background: rgba(255, 230, 190, 0.55); pointer-events: none;
+}
+.plots { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 4px 10px; }
+
+/* ---------- a plot: just soil + plant + a wooden tag (no card) ---------- */
+.plot {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 6px;
+  border-radius: 16px; transition: transform 0.12s ease, background 0.15s ease;
+}
+.plot .plot-img { width: 136px; height: 136px; margin-bottom: -26px; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.35)); }
+.plot.clickable { cursor: pointer; }
+.plot.clickable:hover, .plot.next:hover { background: rgba(255, 227, 138, 0.14); transform: translateY(-2px); }
+.plot.grown .plot-img { filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 10px rgba(159, 232, 255, 0.35)); }
+.plot.locked .plot-img { filter: grayscale(0.35) brightness(0.7) drop-shadow(0 6px 4px rgba(0, 0, 0, 0.3)); }
+.plot.locked .weeds { top: 72px;  /* overgrown: grass tufts over the bed (uses the lawn texture) */
+  position: absolute; left: 14px; right: 14px; top: 58px; height: 40px; border-radius: 14px; pointer-events: none;
+  background: var(--lawn) 0 0 / 40px 40px; opacity: 0.9;
+  -webkit-mask: radial-gradient(60% 70% at 50% 60%, #000 55%, transparent 72%); mask: radial-gradient(60% 70% at 50% 60%, #000 55%, transparent 72%);
+}
+
+/* wooden tag under each plot */
+.tag {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 96px; max-width: 128px;
+  padding: 4px 10px 5px; border-radius: 10px; text-align: center; font-size: 12px; line-height: 1.2;
+  background: linear-gradient(180deg, #f6dcae 0%, #e7c088 100%); color: var(--pit-ink);
+  border: 2px solid var(--pit-ink); box-shadow: 0 2px 0 var(--pit-ink), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.tag b { font-family: var(--pit-fonts-display); font-weight: 600; font-size: 14px; }
+.tag-sub { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; opacity: 0.85; }
+.tag-sub.ok { color: #22603a; opacity: 1; font-weight: bold; }
+.tag .bar { height: 6px; margin: 3px 0 1px; background: rgba(42, 29, 18, 0.25); border-radius: 99px; }
+.tag .bar > i { background: linear-gradient(90deg, var(--pit-leaf-300), var(--pit-leaf-500)); border-radius: 99px; }
+.tag-plant { flex-direction: row; gap: 4px; background: linear-gradient(180deg, #fff3c4, var(--pit-sun-300)); font-weight: bold; }
+.tag-dim { opacity: 0.75; background: linear-gradient(180deg, #d9c7a6, #c8b18b); }
+.tag-buy { position: relative; z-index: 1; font-size: 12px; }
+
+/* watering-can rush button floats on the plot */
+.rush {
+  position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 2px; cursor: pointer;
+  font: bold 11px var(--pit-fonts-display); color: var(--pit-ink); padding: 2px 6px 2px 3px; border-radius: 99px;
+  background: linear-gradient(180deg, #e8f8ff, #bfe8ff); border: 2px solid var(--pit-ink); box-shadow: 0 2px 0 var(--pit-ink);
+}
+.rush:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--pit-ink); }
+
+/* ---------- the yard: Rain Barrel + buildings standing on the lawn ---------- */
+.yard { display: flex; gap: 22px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+.yard-slot { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.yard-item { width: 96px; height: 96px; margin-bottom: -8px; filter: drop-shadow(0 8px 5px rgba(20, 45, 22, 0.45)); }
+
+/* ---------- side panel = the potting shed ---------- */
+[data-screen="garden"] .side { gap: 12px; }
+.defend { width: 100%; justify-content: center; font-size: 26px; padding: 14px 20px; border-radius: 16px; }
+[data-screen="garden"] .barrel { padding: 12px 14px; }
+[data-screen="garden"] .levels { padding: 12px 14px; }
+.levels h3 { font-size: 18px; color: var(--pit-leaf-900); margin-bottom: 6px; }
+.level-row { padding: 8px 0; border-top: 1px dashed rgba(42, 29, 18, 0.18); flex-wrap: wrap; }
+.level-row:first-of-type { border-top: 0; }
+.tracks { display: flex; gap: 6px; flex-basis: 100%; padding-left: 52px; }
+
+@media (max-width: 720px) {
+  .garden-layout { grid-template-columns: 1fr; padding: 8px; }
+  [data-screen="garden"] .topbar { padding: 6px 10px; gap: 6px; }
+  [data-screen="garden"] .topbar h1 { font-size: 24px; flex-basis: 100%; }
+  .defend { font-size: 22px; padding: 10px 16px; }
+  .garden-scene { padding: 18px 10px 14px; border-radius: 20px; }
+  .bed { padding: 10px; }
+  .plots { grid-template-columns: repeat(3, 1fr); gap: 2px 6px; }
+  .plot .plot-img { width: 100px; height: 100px; margin-bottom: -20px; }
+  .plot.locked .weeds { top: 52px; left: 8px; right: 8px; height: 30px; }
+  .rush { top: 2px; right: 0; }
+  .tag { min-width: 0; max-width: 100%; padding: 3px 6px; }
+}
+
+/* ---------- tower upgrade tracks (garden side panel): 3 icons with level pips ---------- */
+.level-row { flex-wrap: nowrap; }
+.track-list { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.track { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px 3px; min-width: 58px; }
+.track .icon { width: 24px; height: 24px; }
+.track .cost { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; }
+.pips { display: flex; gap: 2px; }
+.pips i { width: 6px; height: 6px; border-radius: 50%; background: rgba(42, 29, 18, 0.2); box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.15); }
+.pips i.on { background: var(--pit-leaf-500); box-shadow: 0 0 0 1px var(--pit-leaf-700); }
+.pips .more { font: 600 10px var(--pit-fonts-display); line-height: 6px; }
+
+/* Match: keep the tray (≈ 100 px tall in the theme) off the field */
+/* Camera: the canvas fills everything between HUD and tray; the renderer fits/zooms/pans the map inside it. */
+[data-screen="match"] #world { top: 56px; bottom: 108px; left: 0; right: 0; width: auto; height: auto; aspect-ratio: auto;
+  max-height: none; margin: 0; border-radius: 0; box-shadow: none !important; cursor: default; }
+[data-screen="match"] #world:active { cursor: grabbing; }
+
+/* =====================================================================================================
+   IN-MATCH TOWER CARD (premium). Floating paper card, docked right on desktop, bottom sheet on phones.
+   ===================================================================================================== */
+.tower-panel { width: 300px; right: 14px; bottom: 120px; padding: 14px; gap: 10px; border-radius: 22px;
+  animation: pit-card-in 0.16s ease-out; }
+@keyframes pit-card-in { from { transform: translateY(8px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.tp-head { display: flex; gap: 12px; align-items: center; }
+.tp-medal { position: relative; width: 74px; height: 74px; flex: 0 0 auto; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e9f6e4 45%, #b9e0a3 100%);
+  border: 2.5px solid var(--pit-ink); box-shadow: 0 3px 0 var(--pit-ink), inset 0 -6px 10px rgba(47, 122, 58, 0.25);
+  display: flex; align-items: center; justify-content: center; }
+.tp-portrait { width: 62px; height: 62px; margin-top: -6px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25)); }
+.tp-stars { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); display: flex; gap: 1px;
+  background: var(--pit-ink); border-radius: 99px; padding: 2px 5px; }
+.tp-stars .icon-sm { width: 13px; height: 13px; }
+.tp-title { flex: 1; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.tp-title b { font-family: var(--pit-fonts-display); font-weight: 600; font-size: 21px; }
+.tp-role { font-size: 12px; color: var(--pit-leaf-700); text-transform: uppercase; letter-spacing: 0.6px; }
+.tp-kills { font-size: 12px; opacity: 0.7; }
+.tp-close { align-self: flex-start; background: none; border: 0; padding: 2px; cursor: pointer; opacity: 0.7; }
+.tp-close:hover { opacity: 1; }
+.tp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tp-stat { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 4px; align-items: center;
+  padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.7); border: 1.5px solid rgba(42, 29, 18, 0.15);
+  box-shadow: inset 0 1px 0 #fff; }
+.tp-stat .icon { grid-row: span 2; width: 22px; height: 22px; }
+.tp-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.65; }
+.tp-stat b { font-family: var(--pit-fonts-display); font-weight: 600; font-size: 16px; }
+.tp-delta { grid-column: 1 / -1; font-size: 11px; font-weight: 800; color: #2f8a3a; }
+.tp-path { display: flex; align-items: flex-start; justify-content: space-between; position: relative; padding: 0 6px; }
+.tp-path::before { content: ''; position: absolute; left: 26px; right: 26px; top: 12px; height: 3px; border-radius: 3px;
+  background: rgba(42, 29, 18, 0.18); }
+.tp-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 33%;
+  text-align: center; font-size: 11px; line-height: 1.15; opacity: 0.6; }
+.tp-node i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: 600 12px var(--pit-fonts-display); background: #fffaf0; border: 2px solid rgba(42, 29, 18, 0.45); }
+.tp-node.done { opacity: 1; }
+.tp-node.done i { background: linear-gradient(180deg, #7fd36a, #4fae45); color: #fff; border-color: var(--pit-ink); }
+.tp-node.next { opacity: 1; font-weight: 800; }
+.tp-node.next i { background: linear-gradient(180deg, #ffe08a, #ffc23c); border-color: var(--pit-ink); box-shadow: 0 0 0 3px rgba(255, 194, 60, 0.35); }
+.tp-desc { margin: 0; font-size: 12px; line-height: 1.35; opacity: 0.8; font-weight: 600; text-align: center; }
+.tp-upgrade { width: 100%; justify-content: space-between; font-size: 17px; padding: 10px 14px; }
+.tp-upgrade.cant { filter: grayscale(0.55) brightness(0.95); }
+.tp-cost { display: inline-flex; align-items: center; gap: 3px; background: rgba(0, 0, 0, 0.18); border-radius: 99px; padding: 2px 9px 2px 4px; }
+.tp-maxed { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 12px;
+  font-family: var(--pit-fonts-display); font-weight: 600; background: rgba(255, 227, 138, 0.45); }
+.tp-foot { display: flex; gap: 8px; align-items: center; }
+.tp-seg { flex: 1; display: flex; padding: 3px; border-radius: 12px; background: rgba(42, 29, 18, 0.1); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12); }
+.tp-seg button { flex: 1; border: 0; background: none; font: 700 11px var(--pit-fonts-body); padding: 5px 2px; border-radius: 9px;
+  cursor: pointer; color: var(--pit-ink); opacity: 0.7; }
+.tp-seg button.on { opacity: 1; background: #fffaf0; box-shadow: 0 1px 0 rgba(42, 29, 18, 0.25), 0 2px 6px rgba(42, 29, 18, 0.15); }
+.tp-sell .tp-cost { background: rgba(0, 0, 0, 0.2); }
+@media (max-width: 720px) {
+  .tower-panel { left: 8px; right: 8px; width: auto; bottom: 112px; border-radius: 22px 22px 18px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .tower-panel { animation: none; } }
+
+/* Live affordability (PIT.ui.price / refreshPrices): any priced button the player can't afford yet. */
+.cant { filter: grayscale(0.6) brightness(0.95); }
+.cant .cost, .cant .tp-cost { color: #b8292c; }

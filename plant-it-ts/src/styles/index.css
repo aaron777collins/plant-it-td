@@ -1,0 +1,4 @@
+/* Our CSS, bundled after the art thread's kits (theme.css, match-ui-kit.css, garden-ui-kit.css are inlined first by
+   tools/build.mjs). Rules: colours/radii/shadows only via tokens; one file per component; no !important (except the reduced-motion override in base.css). */
+@import './tokens.css';
+@import './base.css';
