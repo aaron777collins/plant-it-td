@@ -43,7 +43,7 @@ export function boot(dom) {
   // TODO(app): apply offline earnings (sim/garden/offline.js) and show the welcome-back card on the title screen.
   const store = createStore(/** @type {AppState} */ ({ save, now: now(), match: null, screen: 'title' }));
   const audio = createAudio(() => store.get().save.settings);
-  bindAudio(events, audio, (id) => data.enemy(id).traits.includes('boss'));
+  bindAudio(events, audio, (id) => data.enemy(id).isBoss);
   const sprites = createSpriteCache(content.sprites(), content.potSkins());
   const fx = createParticles(content.particles, { reducedMotion: () => store.get().save.settings.reducedMotion });
   const actions = createActions({ data, events, store, backend, now });

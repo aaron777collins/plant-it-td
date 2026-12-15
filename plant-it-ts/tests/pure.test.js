@@ -62,10 +62,66 @@ describe('game data from the real balance.json', () => {
     expect(data.starterTowers.length).toBeGreaterThan(0);
     expect(data.researchFor('thornling').map((r) => r.track)).toContain('power');
   });
+  it('normalises towers (port of the prototype balance.js)', () => {
+    const thorn = data.tower('thornling');
+    expect(thorn.projectile?.speed).toBe(10);
+    expect(thorn.attack).toBe('projectile');
+    expect(thorn.minRange).toBe(0);
+    // speed 0 = instant hit: projectile null, splash hoisted to the tower
+    const daisy = data.tower('sunburst_daisy');
+    expect(daisy.projectile).toBeNull();
+    expect(daisy.splashRadius).toBe(1);
+    expect(daisy.attack).toBe('charged_beam');
+    expect(daisy.chargeSeconds).toBe(0.5);
+    const snap = data.tower('snapjaw');
+    expect(snap.projectile).toBeNull();
+    expect(snap.splashRadius).toBe(0);
+    expect(data.tower('frostmint').attack).toBe('aura_pulse');
+    // the vendored JSON itself is never mutated
+    expect(balance.towers.find((t) => t.id === 'sunburst_daisy').projectile.speed).toBe(0);
+  });
+  it('normalises enemies (traits are objects, flying/isBoss derived)', () => {
+    const mole = data.enemy('mole');
+    expect(mole.isBoss).toBe(true);
+    expect(mole.traits.map((t) => t.type)).toContain('burrow');
+    expect(mole.traits.find((t) => t.type === 'burrow').every).toBe(8);
+    const slug = data.enemy('slug');
+    expect(slug.traits.find((t) => t.type === 'regen').delay).toBe(2);
+    expect(data.enemy('locust').flying).toBe(true);
+    expect(data.enemy('aphid').isBoss).toBe(false);
+  });
+  it('normalises plants (stage_ -> course_, waterPerSecond)', () => {
+    expect(data.plant('spore_puffer').unlockReq).toBe('course_1');
+    expect(data.plant('thornling').unlockReq).toBeNull();
+    expect(data.plant('thornling').waterPerSecond).toBeCloseTo(6 / 3600, 6);
+  });
   it('economy helpers', () => {
     expect(starsFor(data, false, 20)).toBe(0);
     expect(starsFor(data, true, 1)).toBe(1);
     expect(sellValue(data, /** @type {any} */ ({ spent: 100 }))).toBe(Math.floor(100 * balance.economy.sellRefund));
+  });
+});
+
+describe('validate (broken data fails loudly at boot)', () => {
+  it('accepts the real balance.json', () => {
+    expect(() => createGameData(/** @type {any} */ (structuredClone(balance)))).not.toThrow();
+  });
+  /** @param {(b: any) => void} mutate @param {RegExp} message */
+  const rejects = (mutate, message) => {
+    const bad = /** @type {any} */ (structuredClone(balance));
+    mutate(bad);
+    expect(() => createGameData(bad)).toThrow(message);
+  };
+  it('rejects broken references', () => {
+    rejects((b) => { b.courses.pestPool = [{ enemy: 'ghost', fromCourse: 1, weight: 1 }]; }, /pestPool references unknown enemy/);
+    rejects((b) => { b.courses.boss = 'dragon'; }, /courses\.boss/);
+    rejects((b) => { b.courses.pestPool = [{ enemy: 'aphid', fromCourse: 9, weight: 1 }]; }, /no pest available on course 1/);
+    rejects((b) => { b.plants[0].unlocksTower = 'ghost_tower'; }, /unlocks unknown tower/);
+    rejects((b) => { b.research[0].towerId = 'ghost'; }, /unknown tower/);
+    rejects((b) => { b.research[0].costs = [5, 4]; }, /not ascending/);
+    rejects((b) => { b.towers.forEach((t) => { t.unlockedBy = 'thornling'; }); }, /no starter tower/);
+    rejects((b) => { b.towers[0].damage = undefined; }, /missing "damage"/);
+    rejects((b) => { delete b.courses; }, /"courses" section is required/);
   });
 });
 
