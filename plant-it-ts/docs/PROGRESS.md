@@ -23,6 +23,11 @@ Keep this file updated at the end of every work session / before compaction. Upd
 4. `3e9775b` sim/gen: course generator (rules/routes/terrain+bridges/waves/naming) + typed courses block
    (CoursesDef/WaveTheme/BuildingBlueprint/PestEntry/RampSpec) + tests/gen.test.js (7 tests, 300-course sweep)
    + the pure.test.js strict fixes. CI green; site redeployed (run 49456949598).
+5. `9a48dfa` sim/td: full match sim (grid/targeting/effects/enemies/projectiles/towers/waves/match) + progression
+   towerBaseStats/loadoutSlots/damageMultFromLevel/applyTracks + economy.seedsFor resolved + tests/td.test.js
+   (15 tests: courses 1..30 headless finish, determinism, rules) + types/world.js rewrite. 47 tests green.
+6. `815ea58` sim/garden: idle garden rules (garden/buildings/milestones/progression-REST/offline) + tests/
+   garden.test.js (26 tests porting the prototype selftest garden/rewards/research sections). 73 tests green.
 
 ## Done
 
@@ -141,31 +146,56 @@ Keep this file updated at the end of every work session / before compaction. Upd
   balance-bot todo. Loadout is capped at 4 slots (5 with flag) — tests can't place all 6 tower kinds at once.
 - Full `npm run check` green: typecheck + lint + 47 tests + build 906.7 KB. TODO-CODE.md regenerated (88 items).
 
-## In progress: NOTHING — next up: sim/garden (progression trackCost/buyTrack/recordMatch + garden.js/buildings.js/milestones.js/offline.js).
+## Done (cont.): sim/garden — the idle meta (commit `815ea58`, 73 tests)
+
+- `sim/garden/garden.js`: packet() (2x seeds / 1.5x grow per repeat planting, beehive growTimeMult), packetUnlocked
+  (unlockReq = course cleared), plant(), growthProgress/secondsLeft/stageName (tilled/seedling/sprout/budding/ready/
+  mature/withered), tickGrowth (wall clock; returns matured indices; idempotent), barrelRate/MaxLevel/NextCost/
+  upgradeBarrel (cap 4 until course_6 cleared or rain_barrel_max_6 flag; costs[L-1], Water), compostMult/
+  NextCost/buyCompost (Worm Bin discount), waterRate = (barrel + mature non-withered plants) x compost x Drip,
+  nextPlotCost/buyPlot (extraPlots sum extends; past maxPlots = last listed cost, prototype GUESS TODO(design)),
+  rush/rushCost (1 Water per remaining minute; sets plantedAt so the next tickGrowth matures — actions ticks right
+  after committing), unlocksTowerFor.
+- `sim/garden/buildings.js`: buildingMult/Sum over save.buildings (milestoneRewards blueprints), build() with
+  invalid/locked/max/seeds results.
+- `sim/garden/milestones.js`: isMilestone (listed courses then every 5), milestoneIndex, grantMilestone (next
+  cosmetic + blueprint by index; blueprints exhausted -> bonusSeeds = 2x a 3-star 10-wave seedReward of that course;
+  the prototype computed this but never PAID it — design says 3x, so recordMatch pays it into the wallet).
+- `sim/garden/progression.js` (REST from the td commit): trackLevel (Power = save.levels, starts 1; Reach/Special =
+  save.tracks, start 0), maturePlantsFor, levelCap (base 4 + 3/mature, max 10; Overgrowth = Infinity past the cap
+  once cap can reach fromLevel-1 with requiresPlants mature), trackCost (power costs[L-2]; overgrowth
+  costBase x costGrowth^(L-(fromLevel-1))), buyTrack, loadoutSlots (+loadout_slot_5 flag), damageMultFromLevel
+  (linear 0.08/level to L10, then x1.04 per Overgrowth level), applyTracks (skips the power stat 'damageMult';
+  rangeMult/armorPierce/slowAmount/cloudRadius/chargeSeconds/fireRate/splashRadius), towerBaseStats (fresh snapshot
+  for match start), recordMatch (pays Seeds, best stars/wave, course milestone flags from courses.milestones,
+  first-clear = won && rec.stars === 0 -> grantMilestone; bonusSeeds PAID — design fix).
+- `sim/garden/offline.js`: offlineEarnings (simple rate x cap; the welcome-back headline number) + offlineGains
+  (full: per-plot water from max(savedAt, maturity moment), plots past grow time wither when away > cap (cosmetic;
+  a garden visit clears it), growth matures, and it CREDITS floored Water into the wallet itself so actions only
+  commits the returned save — no double-add allowed).
+- tests/garden.test.js (26): repeat 2x/1.5x, locked packets, stages + tickGrowth idempotence, barrel cap/costs/
+  currency, waterRate 24/h prototype math + withered/compost/drip, compost 200 -> 270 + Worm Bin 0.9, plots/costs/
+  extension, rush costs + failure reasons, trackLevel/buyTrack/costs/max/poor, towerBaseStats (Reach 2 = +10%
+  range; Power L2 = +8% damage), Spore Load 0.6->0.7 / 1.5->1.8, levelCap 4/7/Inf + overgrowth cost, damageMult
+  linear->x1.04, loadoutSlots 4/5, milestone courses + grants (course 6 = glazed_blue+beehive+barrel flag; course
+  30 = birdbath + bonus Seeds PAID), recordMatch best/flag/loss semantics, building effects, offline 36h->24h cap
+  (570 Water prototype scenario) + short absence (15 Water, maturing tail, no wither).
+- Full `npm run check` green: typecheck + lint clean (removed 2 unused eslint-disable directives in gen.test.js) +
+  73 tests + build 906.7 KB. TODO-CODE.md regenerated: 88 -> 66 items (garden stubs implemented).
+
+## In progress: NOTHING — next up: actions + app boot.
 
 ## Then (order matters; each step: implement + tests + check + commit + push)
 
-1. **sim/garden** (port plant-it-td/src/garden/*): progression.js REST — trackCost (power: costs[L-2], cap =
-   levelCapBase + PerPlant x mature plants; Overgrowth past the cap: infinite.overgrowth fromLevel 11, costBase 1333
-   x 1.3^(L-10), water); buyTrack (wallet spend, tracks[level], emit research:track/unlock); recordMatch (stars via
-   economy.starsFor, seeds via seedsFor, best stars/wave in save.courses, first clear -> milestones.grantMilestone +
-   course milestone flags from courses.milestones, stats, wallet). garden.js (packet cost/grow with repeat mults +
-   beehive growTimeMult via buildings.buildingMult; plant/rush/rushCost water per minute; buyPlot with plotCosts +
-   extraPlots sum; barrel level/costs/max (maxLevelBeforeUnlock until course_6 cleared — save.courses['course_6']
-   .stars); compost (infinite.compost cost growth, waterRateMult); waterRate = (barrelRate + mature non-withered
-   plants waterPerSecond) x compostMult x buildingMult('waterRateMult'); tickGrowth matures plots + returns matured
-   indices). buildings.js (buildingMult/Sum over save.buildings from milestoneRewards blueprints; buildCostSeeds).
-   milestones.js (isMilestone via milestoneRewards.courses/thenEvery; grantMilestone: next cosmetic + blueprint by
-   index, else bonusSeeds = 2x a 3-star 10-wave seedReward of that course). offline.js: plants matured while away
-   count from maturity time (prototype selftest case). Tests: port selftest garden/infinite/rewards sections (plant
-   costs, 2x repeat, level cap 4+3x, overgrowth unlock at 2 mature, compost +10%, barrel cap, offline 24h cap math;
-   seeds 65/32 already pinned in td.test.js; star thresholds 20/15).
-2. **actions + app boot**: createActions (read store -> sim fn -> commit + emit + persist debounced; ui:deny on
-   fail); offline earnings on boot + welcome-back; autosave (10s/visibilitychange); match actions drive a live
-   Match instance held outside the store (app/state.js MatchHud published per frame).
-3. **render + UI + fx + audio wiring** (the big remainder): spriteCache, renderer layers, particles port,
+1. **actions + app boot**: createActions (read store -> sim fn -> commit + emit + persist debounced; ui:deny on
+   fail); offline gains on boot (offlineGains credits the wallet itself) + welcome-back panel; autosave
+   (10s/visibilitychange); match actions drive a live Match instance held outside the store (app/state.js MatchHud
+   published per frame); garden visit clears withered; tickGrowth right after plant/rush commits + on an interval.
+2. **render + UI + fx + audio wiring** (the big remainder): spriteCache, renderer layers, particles port,
    input gestures, UI components (copy priceButton.js pattern), screens from the mockups (match-ui-mockup.html,
-   garden-ui-mockup.html, title-screen.html), STYLE_GUIDE motion specs. Then the built game is playable end to
+   garden-ui-mockup.html, title-screen.html), STYLE_GUIDE motion specs. Aaron's standard: the UI must match the
+   MOCKUPS, not the prototype's simpler screens — he expects the prototype "lacked a lot" of the premium look, so
+   audit both mockups against prototype gaps as we build each screen. Then the built game is playable end to
    end and dist/plant-it-td.html replaces the stub-stop build.
 
 ## Pitfalls / conventions learned
@@ -191,6 +221,10 @@ Keep this file updated at the end of every work session / before compaction. Upd
 - balance.json has NO `procedural` block — defaults come from gameData DEFAULTS (straightBias 0.6,
   minBuildableNearPath 30, route ramps). courses.entrances holds the design's entrance/split/fork rules.
 - Enemy traits in balance.json mix strings and objects; GameData normalises to objects. isBoss/flying derived.
+- balance.json plants carry PRE-ROUNDED `waterPerSecond` (0.001667, not 6/3600): GameData's `??=` keeps the JSON
+  value, so test expectations must sum `data.plant(id).waterPerSecond`, never waterPerHour/3600 (1e-7 mismatches).
+- `save.savedAt || now` treats 0 as unset — tests must use a non-zero epoch for savedAt or the offline window
+  collapses to zero.
 - Tower splashRadius lives on projectile OR tower; normalisation hoists it to tower and nulls speed-0 projectiles.
 - Wave HP growth: apply `+(hpWaveGrowth ** index).toFixed(4)` at spawn (prototype rounded it per wave).
 - Prototype reference code is at ../plant-it-td/src (td/, gen/course.js, garden/, core/storage.js) — port, don't
