@@ -7,6 +7,7 @@ import { createEventBus } from '../core/events.js';
 import { createStore } from '../core/store.js';
 import { createLoop } from '../core/loop.js';
 import { freshSave, load } from '../core/storage.js';
+import { offlineGains } from '../sim/garden/offline.js';
 import { createAudio, bindAudio } from '../audio/audio.js';
 import { createActions } from '../actions/actions.js';
 import { createRouter } from '../ui/router.js';
@@ -29,6 +30,8 @@ import { settingsScreen } from '../ui/screens/settings.js';
  * @property {import('../core/store.js').Store<AppState>} store
  * @property {import('../core/storage.js').StorageBackend} backend
  * @property {() => number} now
+ * @property {import('../types/save.js').SaveData} defaults   fresh-save template (importCode fills old saves with it)
+ * @property {{water: number, seconds: number, cappedSeconds: number} | null} welcome   offline gains worth a welcome-back card
  */
 
 /** @param {{root: HTMLElement, canvas: HTMLCanvasElement}} dom */
@@ -39,14 +42,19 @@ export function boot(dom) {
   const events = createEventBus();
   const backend = window.localStorage;
   const defaults = freshSave({ startPlots: data.raw.garden.startPlots, starterTowers: data.starterTowers, now: now() });
-  const { save } = load(backend, defaults);
-  // TODO(app): apply offline earnings (sim/garden/offline.js) and show the welcome-back card on the title screen.
-  const store = createStore(/** @type {AppState} */ ({ save, now: now(), match: null, screen: 'title' }));
+  const { save: loaded } = load(backend, defaults);
+  // Offline progress: growth matured while away, Water credited into the wallet (offlineGains pays it itself),
+  // past-cap plots withered (cosmetic; the garden screen clears them via actions.visitGarden()).
+  const gains = offlineGains(data, loaded, now());
+  const welcome = gains.water > 0 || gains.matured.length
+    ? { water: gains.water, seconds: gains.seconds, cappedSeconds: gains.cappedSeconds }
+    : null;
+  const store = createStore(/** @type {AppState} */ ({ save: gains.save, now: now(), match: null, screen: 'title' }));
   const audio = createAudio(() => store.get().save.settings);
   bindAudio(events, audio, (id) => data.enemy(id).isBoss);
   const sprites = createSpriteCache(content.sprites(), content.potSkins());
   const fx = createParticles(content.particles, { reducedMotion: () => store.get().save.settings.reducedMotion });
-  const actions = createActions({ data, events, store, backend, now });
+  const actions = createActions({ data, events, store, backend, now, defaults, welcome });
   const format = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format;
 
   /** @type {UiDeps} */
@@ -67,7 +75,14 @@ export function boot(dom) {
   });
   // Keep `now` live so growth timers and affordability update without any screen polling.
   setInterval(() => store.update((s) => ({ ...s, now: now() })), 250);
-  // TODO(app): autosave (debounced after actions, every 10 s, on visibilitychange hidden); suspend audio when hidden.
+  // Growth maturity tick (emits garden:mature / unlock:tower); actions also ticks right after a rush.
+  setInterval(() => actions.tick(), 1000);
+  // Autosave lives in actions (persist debounced after every commit). On hide: flush + stop music; on return:
+  // re-emit the screen event so bindAudio resumes the right track.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { actions.flush(); audio.stopMusic(0.5); }
+    else events.emit('screen', { name: store.get().screen });
+  });
   router.go('title');
   loop.start();
 }
