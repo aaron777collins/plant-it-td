@@ -8,7 +8,9 @@
  *   'garden:planted': {plot: number, plantId: string},
  *   'garden:mature': {plot: number, plantId: string},
  *   'garden:rush': {plot: number, water: number},
+ *   'garden:build': {id: string},
  *   'unlock:tower': {towerId: string},
+ *   'milestone': {course: number, cosmetic: string | null, blueprint: string | null, bonusSeeds: number},
  *   'match:start': {courseN: number},
  *   'match:wave': {index: number, total: number},
  *   'match:waveCleared': {index: number, bonus: number},
@@ -26,7 +28,7 @@
  *   'td:burrow': {enemy: Enemy, down: boolean},
  *   'td:impact': {pos: Vec, splash: number, kind: string},
  *   'td:cloud': {pos: Vec, r: number, duration: number, kind: string},
- *   'ui:deny': {reason: 'sunlight' | 'water' | 'seeds' | 'tile' | 'loadout' | 'locked'},
+ *   'ui:deny': {reason: 'sunlight' | 'water' | 'seeds' | 'tile' | 'loadout' | 'locked' | 'max' | 'invalid'},
  *   'screen': {name: string},
  *   'save': {},
  * }} GameEvents

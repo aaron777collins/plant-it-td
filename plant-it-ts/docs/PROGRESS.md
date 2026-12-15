@@ -72,54 +72,98 @@ Keep this file updated at the end of every work session / before compaction. Upd
   forks on 70/293 (~24%) courses >= 8 — design wants 35% (open TODO item from the prototype, unchanged).
 - Full `npm run check` green: typecheck + lint + 32 tests + build 906.6 KB.
 
-## In progress: NOTHING — sim/gen is complete and committed. Next up: sim/td.
+## Done (cont.): sim/td — the full match sim (commit pending hash, CI green, 47 tests)
+
+- `src/types/world.js` REWRITTEN: Tower {pos, tier, mode, stats, cooldown, charging, aim, kills, spent, tx, ty};
+  TowerStats (full combat snapshot); StatusEffect {type, amount, timeLeft, towerUid?}; Enemy (untargetable,
+  burrowClock, lastHitT, reward, isBoss, route, dist, progress); Projectile (arc, z, pierceLeft, hitUids);
+  Cloud/Patch; WaveGroupRuntime {enemy,count,gap,delay,lane,spawned,next}; WaveRuntime {index,t,groups,leaks,
+  early,spawnedAll}; MatchPhase 'build'|'spawning'|'clearing'|'between'|'won'|'lost'|'over'; MatchResult;
+  MatchState (courseN…result, nextUid, routeTurn, lastHeart, calledEarly). `src/types/save.js`: Plot.withered?,
+  unlocked.flags. `src/core/storage.js` freshSave matches. `src/types/events.js`: +garden:build, +milestone,
+  ui:deny reasons += 'max'|'invalid'. `src/types/balance.js`: ProjectileDef.arc/pierce docs; TowerDef.tier3Perk
+  now {type, amount?, duration?, bossImmune?} (data uses duration on slow/burn_patch, bossImmune on execute).
+- `src/sim/td/targeting.js`: pickTarget/pickTargets (progress-based first/last — comparable across forked route
+  lengths; strong=hp; close=dist), canTarget (alive, !untargetable, air/ground, range + minRange blind spot),
+  inRadius (alive+surfaced, air/ground flags). pure.test.js targeting case updated to progress semantics.
+- `src/sim/td/grid.js`: RouteGeometry {entrance, points, cum, length, flyLength, spawn}; createGrid(course) with
+  O(log n) pointAt binary search, flyPointAt (straight entrance->bed), buildable (terrain BUILDABLE + occupancy),
+  setOccupied, routesFrom(lane) (forks alternate via state.routeTurn % rs.length at spawn).
+- `src/sim/td/effects.js`: armorOf (armor_break), damage (armor - armorPierce, floor minDamageFraction, ignoresArmor
+  for poison, td:hit + td:kill via killEnemy), applyEffect (slow strongest-wins, poison stacks->replace closest to
+  expiry, armor_break strongest-wins, stun immune for boss/stun_immune, spore_cloud = no-op here), tickStatus
+  (poison dmg capped at stack timeLeft), updateStatus, speedMult (stun 0, slow 1-amount).
+- `src/sim/td/enemies.js`: spawnEnemy (HP = def.hp * course.mult.hp * +(hpWaveGrowth^waveIndex).toFixed(4); bosses
+  skip growth; reward = def.reward * course.mult.sunlight; td:spawn), place (pos/dir/progress), killEnemy (reward,
+  kill credit, idempotent), leakEnemy (hearts -= def.leak, wave.leaks++, td:leak, lastHeartCheck), lastHeartCheck
+  (economy.lastHeartWarning -> match:lastHeart {on}), updateEnemies (regen/burrow traits, speed x speedMult, leak at
+  progress>=1, dead compaction >64), aliveCount.
+- `src/sim/td/projectiles.js`: fireProjectile (homing targetUid or arc targetUid -1; flight = dist/speed), impactAt
+  (splash via inRadius with tower targets; else pierce: target first + nearest within PIERCE_RADIUS 0.45 up to
+  pierceLeft, hitUids no-double-dip; execute perk kill; burn_patch -> patches; spore_cloud -> clouds + td:cloud;
+  td:impact unless quiet), updateProjectiles (arc lobs to locked point with z=sin; homing chases; arrivals resolve;
+  splash/pierce shots explode even if target died; compaction >128).
+- `src/sim/td/towers.js`: statsFor (base x cumulative tier damageMult/rangeAdd/fireRateMult + tier3Perk: multishot/
+  slow(+slowBonus)/poison_max_stacks/splash_radius(+splashBonus)/execute/burn_patch; poison maxStacks resolved into
+  effects once), canPlace/placeTower/upgradeTower/sellTower (Result reasons 'loadout'|'tile'|'sunlight'|'max';
+  td:place/upgrade/sell; sell frees tile; refunds floor(spent x sellRefund)), setTargetMode, updateTowers (charging
+  ticks + lands at locked point; aura_pulse -> fireAura quiet hits; charged_beam one charge at a time; cooldown=0
+  stays ready with no targets; td:shoot), fireAura.
+- `src/sim/td/waves.js`: waveAt/waveTotal, startWave (groups from Wave.spawns with delay/gap/lane, early flag from
+  calledEarly, match:wave), callEarly (build = plain start; between = +callEarlyBonus on that wave's bonus),
+  updateWaves (while-loop spawn schedule; clearing -> clearWave: perfect wave (leaks 0) heals heartsPerPerfectWave
+  capped at heartsStart + match:heartRestored + lastHeartCheck; bonus = wave.bonus x course.mult.sunlight x early
+  mult; wavesCleared; between timer nextWaveDelay; last wave -> 'won').
+- `src/sim/td/match.js`: createMatch (towerStats via progression.towerBaseStats for every unlocked tower; sunlight
+  = round(startSunlight x course.mult.sunlight); hearts startHearts; loadout filtered unlocked, slice loadoutSlots;
+  match:start), startNextWave (-> callEarly), quitMatch (loss with waves cleared), stepMatch (order: waves ->
+  towers -> projectiles -> updateStatus -> enemies -> zones(clouds/patches) -> hearts<=0 'lost' -> lastHeart off on
+  end -> finishMatch; phase 'over' = no-op), updateZones (patch dps x dt ground-only; cloud tickEvery applies
+  stacks poison ground-only), finishMatch (stars economy.starsFor, seeds economy.seedsFor x course.mult.seeds,
+  MatchResult on state, match:end {courseN, won, stars, seeds, wavesCleared}; persistence is the app layer via
+  progression.recordMatch).
+- `src/sim/garden/progression.js` PARTIAL (unblocks td): trackLevel (power default 1, tracks 0), loadoutSlots
+  (economy.loadoutSlots + loadout_slot_5 flag), damageMultFromLevel (linear to 10 then x1.04/level overgrowth),
+  applyTracks (rangeMult/armorPierce/slowAmount cap 0.9/cloudRadius +0.3s/level/chargeSeconds min 0.1/fireRate/
+  splashRadius; skips power), towerBaseStats -> TowerStats snapshot (structuredClone of projectile/effects).
+  STILL TODO: trackCost, buyTrack, recordMatch.
+- `src/sim/td/economy.js` seedsFor TODO resolved: (base 20 + perWave 3 x waves + perStar 5 x stars) x course
+  seedMult; stageMult 1.2 intentionally unused (prototype multiplied by course seedMult which includes bloom);
+  milestone bonusSeeds lives in recordMatch. Pinned: course 1 3-star = 65, loss wave 5 = 32.
+- `tests/td.test.js` (15 tests): courses 1..30 headless finish (spread tower placement along path samples);
+  course 1 win + determinism fingerprint (two identical runs); loss pays seeds; quit pays; armor/min-fraction/
+  armorPierce/poison-bypass; poison stack replacement; slow strongest-wins; stun boss-immune; pierce multi-hit;
+  spore cloud creation + event + impact poison; perfect-wave heal + bonus x mult + early bonus; lastHeart event;
+  seedsFor 65/32/130; place/upgrade/sell + tile occupancy + loadout denial.
+- FINDING (test scenario, not sim): clustered towers at the entrance let fliers/boss through — setupMatch now
+  places towers on the buildable tile nearest evenly-sampled path cells. Mole boss leaks 10 hearts (def.leak) and
+  burrows (untargetable) — a level-1-tower test run wins course 1 but not 3-star; proving 3-star feasibility is the
+  balance-bot todo. Loadout is capped at 4 slots (5 with flag) — tests can't place all 6 tower kinds at once.
+- Full `npm run check` green: typecheck + lint + 47 tests + build 906.7 KB. TODO-CODE.md regenerated (88 items).
+
+## In progress: NOTHING — next up: sim/garden (progression trackCost/buyTrack/recordMatch + garden.js/buildings.js/milestones.js/offline.js).
 
 ## Then (order matters; each step: implement + tests + check + commit + push)
 
-1. **sim/td** (port plant-it-td/src/td/*): grid.js (geometry from Course routes: O(log n) pointAt via binary
-   search on cumulative distances, flyPointAt straight line, buildable from terrain cells + BUILDABLE, occupancy,
-   routesFrom(lane)); effects.js (damage with armor/minDamageFraction/armorPierce, applyEffect slow/poison
-   (stacks, maxStacks, ignoresArmor)/armor_break/stun, status ticking, speedMult); enemies.js (spawn HP =
-   def.hp * course.mult.hp * round(hpWaveGrowth^index,4) [bosses skip wave growth], route pick via routeTurn +
-   routesFrom, update: regen/burrow traits, movement with slow mult, leak -> hearts + td:leak + lastHeartCheck,
-   dead compaction); projectiles.js (fire/impact/update: homing vs arc, splash, pierce field IS in data but
-   unused in prototype — TODO.md says implement it: projectile continues through N enemies; spore_cloud pushes
-   cloud + td:cloud; execute perk; burn_patch -> patches zones); towers.js (place/upgrade/sell with economy
-   helpers + Result reasons 'loadout'|'tile'|'sunlight'|'max'; update per attack kind: projectile/aura_pulse/
-   charged_beam; statsFor with tiers cumulative damageMult + tier3Perk handling multishot/slow/poison_max_
-   stacks/splash_radius); waves.js update (spawn schedule per group delay/gap, clear -> bonus * sunlightMult *
-   early mult, perfect wave heals heartsPerPerfectWave cap startHearts + match:heartRestored, between timer
-   nextWaveDelay, end after last wave -> won); match.js (createMatch from ctx+course+save: sunlight =
-   round(startSunlight * course.mult.sunlight), hearts startHearts, loadout from save filtered unlocked +
-   loadoutSlots (incl. loadout_slot_5 flag), rng seeded from course seed + attempt count; stepMatch order:
-   waves -> enemies -> towers -> projectiles -> clouds/patches -> status -> end check; lastHeart on/off;
-   match:end payload). ALSO: types/world.js MatchState needs fields (heartsStart, wavesCleared, calledEarly,
-   wave runtime {t, groups:[{spawned,next}], leaks, early}, patches, kills, lastHeart, result) — extend the
-   typedef FIRST (architecture rule). Enemy typedef needs alive?, dir, lastHitT, untargetable/burrowed, lane.
-   economy.seedsFor: port prototype seedsFor incl. milestone bonusSeeds (see progression). Tests: headless match
-   course 1..30 finishes; damage/armor/poison rules; perfect-wave heal; last-heart events; spore cloud; thornling
-   only wins course 1. Port `describe.todo` entries from tests/pure.test.js.
-2. **sim/garden** (port plant-it-td/src/garden/*): garden.js (packet cost/grow with repeat mults + beehive
-   growTimeMult via buildings.buildingMult; plant/rush/rushCost water per minute; buyPlot with plotCosts +
+1. **sim/garden** (port plant-it-td/src/garden/*): progression.js REST — trackCost (power: costs[L-2], cap =
+   levelCapBase + PerPlant x mature plants; Overgrowth past the cap: infinite.overgrowth fromLevel 11, costBase 1333
+   x 1.3^(L-10), water); buyTrack (wallet spend, tracks[level], emit research:track/unlock); recordMatch (stars via
+   economy.starsFor, seeds via seedsFor, best stars/wave in save.courses, first clear -> milestones.grantMilestone +
+   course milestone flags from courses.milestones, stats, wallet). garden.js (packet cost/grow with repeat mults +
+   beehive growTimeMult via buildings.buildingMult; plant/rush/rushCost water per minute; buyPlot with plotCosts +
    extraPlots sum; barrel level/costs/max (maxLevelBeforeUnlock until course_6 cleared — save.courses['course_6']
    .stars); compost (infinite.compost cost growth, waterRateMult); waterRate = (barrelRate + mature non-withered
-   plants waterPerSecond) * compostMult * buildingMult('waterRateMult'); tickGrowth matures plots + returns
-   matured indices). progression.js (trackLevel done; trackCost via costs[L-2] for power with levelCap from
-   mature plants + Overgrowth past levelCapMax (infinite.overgrowth: fromLevel 11, costBase 1333 * 1.3^(L-10));
-   buyTrack; towerBaseStats = deepClone tower def * damageMultFromLevel + applyTracks (rangeMult, armorPierce,
-   slowAmount cap 0.9, cloudRadius +0.3s/level, chargeSeconds min 0.1, fireRate, splashRadius); recordMatch
-   (stars via economy.starsFor, seeds via seedsFor, best stars/wave, first clear -> milestones.grantMilestone +
-   course unlock flags from courses.milestones, stats). buildings.js (buildingMult/Sum over save.buildings from
-   courses.milestoneRewards.blueprints; build costs buildCostSeeds). milestones.js (isMilestone via
-   milestoneRewards.courses/thenEvery; grantMilestone: next cosmetic + blueprint by index, else bonusSeeds =
-   2x a 3-star 10-wave seedReward of that course). offline.js TODO: plants matured while away count from
-   maturity time (prototype selftest case). Tests: port selftest garden/infinite/rewards sections (plant costs,
-   2x repeat, level cap 4+3x, overgrowth unlock at 2 mature, compost +10%, barrel cap, offline 24h cap math,
-   seed reward examples: course 1 3-star = 65, loss wave 5 = 32; star thresholds 20/15).
-3. **actions + app boot**: createActions (read store -> sim fn -> commit + emit + persist debounced; ui:deny on
+   plants waterPerSecond) x compostMult x buildingMult('waterRateMult'); tickGrowth matures plots + returns matured
+   indices). buildings.js (buildingMult/Sum over save.buildings from milestoneRewards blueprints; buildCostSeeds).
+   milestones.js (isMilestone via milestoneRewards.courses/thenEvery; grantMilestone: next cosmetic + blueprint by
+   index, else bonusSeeds = 2x a 3-star 10-wave seedReward of that course). offline.js: plants matured while away
+   count from maturity time (prototype selftest case). Tests: port selftest garden/infinite/rewards sections (plant
+   costs, 2x repeat, level cap 4+3x, overgrowth unlock at 2 mature, compost +10%, barrel cap, offline 24h cap math;
+   seeds 65/32 already pinned in td.test.js; star thresholds 20/15).
+2. **actions + app boot**: createActions (read store -> sim fn -> commit + emit + persist debounced; ui:deny on
    fail); offline earnings on boot + welcome-back; autosave (10s/visibilitychange); match actions drive a live
    Match instance held outside the store (app/state.js MatchHud published per frame).
-4. **render + UI + fx + audio wiring** (the big remainder): spriteCache, renderer layers, particles port,
+3. **render + UI + fx + audio wiring** (the big remainder): spriteCache, renderer layers, particles port,
    input gestures, UI components (copy priceButton.js pattern), screens from the mockups (match-ui-mockup.html,
    garden-ui-mockup.html, title-screen.html), STYLE_GUIDE motion specs. Then the built game is playable end to
    end and dist/plant-it-td.html replaces the stub-stop build.
@@ -132,10 +176,13 @@ Keep this file updated at the end of every work session / before compaction. Upd
   double cast through `/** @type {any} */`. noUncheckedIndexedAccess also bites tuple-array indexing (`BIOMES[0]`).
 - Standalone arrow helpers (`const f = (p) => ...`) need JSDoc `@param` even when the call site is typed
   (TS7006); callbacks on `any`-typed receivers also need param annotations.
+- JSDoc casts: `const v = /** @type {any} */ (expr)` works; inline `(/** @type {any} */ expr).prop` does NOT
+  suppress strict-null errors. `expect(...)` never narrows types — use `if (!res.ok) return;` guards for Result
+  unions in tests. Typed helper returns (e.g. `@returns {Enemy}`) beat `any` for callback param inference.
 - `data.enemy(id)` THROWS on unknown ids (mustGet) — validate() guarantees balance.json references resolve, so
   generator code can call it without undefined checks.
-- The `write` tool truncates very long files (~>10KB?) — write big files in two chunks (write then edit-append)
-  or build with several edits. It fails with "JSON Parse error: Unterminated string".
+- The `write`/`edit` tool payloads truncate around ~4KB ("JSON Parse error: Unterminated string") — keep each
+  write/edit under ~2.5-3KB: build big files in chunks (write, then edit-append anchored at the tail).
 - `noUncheckedIndexedAccess` is ON: every array index read is T|undefined. Use `at()` from core/math for
   known-good indices, or local cast helpers (row(y)). Comparisons (`x !== 'grass'`) are fine without casts.
 - tsconfig: strict, noUnusedLocals ON (unused params OFF). eslint enforces layer boundaries (sim cannot import

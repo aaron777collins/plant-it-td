@@ -26,7 +26,9 @@
  * @typedef {object} ProjectileDef
  * @property {number} speed         tiles / second
  * @property {number} splashRadius  tiles, 0 = single target
- * @property {number} pierce        how many pests one shot can pass through
+ * @property {number} [pierce]      how many pests one shot can hit (1 = single target; impact radius 0.45 tiles)
+ * @property {boolean} [arc]        lobbed shot (mortar): flies to the target's position at fire time and explodes
+ *                                  there — fast pests can outrun it (intended)
  */
 
 /**
@@ -58,7 +60,7 @@
  * @property {EffectDef[]} effects
  * @property {AttackKind} attack      'projectile' (default) | 'aura_pulse' | 'charged_beam' (normalised)
  * @property {number} chargeSeconds   charged_beam wind-up (normalised, 0 when absent)
- * @property {{type: string, amount: number}} [tier3Perk]
+ * @property {{type: string, amount?: number, duration?: number, bossImmune?: boolean}} [tier3Perk]
  * @property {string | null} unlockedBy  plant id, null = starter (normalised)
  * @property {TierDef[]} tiers
  */

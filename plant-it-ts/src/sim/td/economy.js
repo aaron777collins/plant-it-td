@@ -32,9 +32,11 @@ export function starsFor(data, won, hearts) {
 }
 
 /**
- * Seeds earned. TODO(economy): port the prototype's src/td/match.js `seedsFor` exactly (wave share, star bonus,
- *   course seedMult, bloom courses, milestone bonus, 2x 3-star bonus when blueprints run out) and pin it with a test
- *   against the prototype's numbers for courses 1, 6, 15, 40.
+ * Seeds earned: (base + perWave x wavesCleared + perStar x stars) x course seed mult. Losses pay too (no stars).
+ * economy.seedReward.stageMult is NOT used (the prototype multiplies by the course's own seedMult instead, which
+ * already includes bloom courses); milestone bonusSeeds and the 2x-3-star-when-blueprints-run-out rule live in
+ * garden/progression.recordMatch. Pinned by tests/td.test.js against the prototype's numbers: course 1 3-star win
+ * = (20 + 3x10 + 5x3) x 1 = 65; course 1 loss on wave 5 = 20 + 3x4 = 32.
  * @param {GameData} data
  * @param {{wavesCleared: number, stars: number, seedMult: number}} r
  */

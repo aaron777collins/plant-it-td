@@ -41,9 +41,13 @@ describe('autotile', () => {
 
 describe('targeting', () => {
   /** @type {any[]} */
-  const es = [{ dist: 3, hp: 10 }, { dist: 7, hp: 5 }, { dist: 5, hp: 50 }];
-  it.each([['first', 7], ['last', 3], ['strong', 5]])('%s', (mode, dist) => {
-    expect(pickTarget(/** @type {any} */ (mode), es, () => 0)?.dist).toBe(dist);
+  const es = [{ progress: 0.3, hp: 10 }, { progress: 0.7, hp: 5 }, { progress: 0.5, hp: 50 }];
+  it.each([
+    ['first', 'progress', 0.7],
+    ['last', 'progress', 0.3],
+    ['strong', 'hp', 50],
+  ])('%s', (mode, field, value) => {
+    expect(/** @type {any} */ (pickTarget(/** @type {any} */ (mode), es, () => 0))?.[field]).toBe(value);
   });
 });
 
@@ -126,7 +130,6 @@ describe('validate (broken data fails loudly at boot)', () => {
 });
 
 // Every TODO stub becomes a real test as it is implemented. Pending ones are listed so the count is visible.
-// (gen/course is done: tests/gen.test.js.)
-describe.todo('td/match: headless match per course 1..30 finishes, perfect wave heals, last heart fires (port selftest)');
+// (gen/course: tests/gen.test.js. td/match: tests/td.test.js.)
 describe.todo('garden: plant, rush, buy plot, barrel unlock at course 6, compost, buildings');
 describe.todo('balance bots: port tools/balance-sim.mjs and compare to docs/balance-sim-latest.txt');

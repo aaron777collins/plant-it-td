@@ -6,6 +6,7 @@
  * @property {number} plantedAt   epoch ms
  * @property {number} growSeconds actual grow time when planted (repeat-plant multiplier applied)
  * @property {boolean} mature
+ * @property {boolean} [withered] cosmetic: neglected past the offline cap; pauses water until a garden visit
  */
 
 /**
@@ -34,7 +35,8 @@
  * @property {Record<string, number>} overgrowth
  * @property {Record<string, {stars: number, best: number}>} courses   by course id
  * @property {string[]} loadout
- * @property {{towers: string[], cosmetics: string[], blueprints: string[]}} unlocked
+ * @property {{towers: string[], cosmetics: string[], blueprints: string[], flags: string[]}} unlocked
+ *   flags = milestone grants ("loadout_slot_5", "rain_barrel_max_6", "plant:<id>" for the record)
  * @property {string[]} buildings   built blueprint buildings
  * @property {Record<string, string>} skins  towerId -> pot skin id
  * @property {Settings} settings
