@@ -1,6 +1,8 @@
 // Permanent progression: tower unlocks, the three upgrade tracks per tower (Aaron: Power / Reach / Special, so
 // players specialise), Overgrowth (levels past 10), course records, milestones. Pure rules over save + GameData.
-import { todo } from '../../core/assert.js';
+import { ok, fail } from '../context.js';
+import { count } from './garden.js';
+import { isMilestone, grantMilestone } from './milestones.js';
 /** @import { GameData } from '../../data/gameData.js' */
 /** @import { SaveData } from '../../types/save.js' */
 /** @import { ResearchDef } from '../../types/balance.js' */
@@ -15,17 +17,64 @@ export function trackLevel(save, r) {
   return v ?? (r.track === 'power' ? 1 : 0);
 }
 
-/** Cost of the next level, or null at max. TODO(progression): port `levelCap` + `trackCost` (the Power cap grows
- *   with mature plants — garden.levelCapBase/PerPlant/Max; Overgrowth beyond the cap from infinite.overgrowth).
- * @param {GameData} data @param {SaveData} save @param {ResearchDef} r @returns {number | null} */
-export function trackCost(data, save, r) {
-  return todo('sim/garden/progression.trackCost');
+/**
+ * Mature plants of the species that unlocks `towerId` (the Power level cap grows with these).
+ * @param {GameData} data @param {SaveData} save @param {string} towerId @returns {number}
+ */
+export function maturePlantsFor(data, save, towerId) {
+  const plantId = data.plants.find((p) => p.unlocksTower === towerId)?.id;
+  return plantId ? count(save, plantId, true) : 0;
 }
 
-/** TODO(progression): port `buyTrack` (spend via the wallet, level up, emit research:track / unlock:tower).
- * @param {GameData} data @param {SaveData} save @param {ResearchDef} r @returns {Result<SaveData>} */
+/**
+ * Power level cap: levelCapBase + levelCapPerPlant x mature plants (max levelCapMax). Overgrowth unlocks past the
+ * cap once the cap can reach fromLevel-1 and requiresPlants mature plants exist (infinite.overgrowth).
+ * @param {GameData} data @param {SaveData} save @param {string} towerId @returns {number}
+ */
+export function levelCap(data, save, towerId) {
+  const G = data.raw.garden;
+  const O = data.raw.infinite?.overgrowth;
+  const mature = maturePlantsFor(data, save, towerId);
+  const cap = Math.min(G.levelCapMax, G.levelCapBase + G.levelCapPerPlant * mature);
+  return O && cap >= O.fromLevel - 1 && mature >= O.requiresPlants ? Number.POSITIVE_INFINITY : cap;
+}
+
+/**
+ * Cost of the next upgrade for a track, null at max. Power: costs[L-2] is the price of level L (2..10); past the
+ * cap, Overgrowth levels cost costBase x costGrowth^(L-(fromLevel-1)). Reach/Special: costs[current level].
+ * @param {GameData} data @param {SaveData} save @param {ResearchDef} r @returns {number | null}
+ */
+export function trackCost(data, save, r) {
+  const O = data.raw.infinite?.overgrowth;
+  const cur = trackLevel(save, r);
+  if (r.track === 'power') {
+    const L = cur + 1;
+    if (L > levelCap(data, save, r.towerId)) return null;
+    if (O && L >= O.fromLevel) return Math.round(O.costBase * Math.pow(O.costGrowth, L - (O.fromLevel - 1)));
+    if (L > (r.maxLevel || 10)) return null;
+    return r.costs[L - 2] ?? null;
+  }
+  return cur >= r.maxLevel ? null : r.costs[cur] ?? null;
+}
+
+/**
+ * Buy the next level of a track: spends its currency, bumps save.levels (power) / save.tracks (reach/special).
+ * The caller emits research:track / unlock:tower as appropriate.
+ * @param {GameData} data @param {SaveData} save @param {ResearchDef} r @returns {Result<SaveData>}
+ */
 export function buyTrack(data, save, r) {
-  return todo('sim/garden/progression.buyTrack');
+  const c = trackCost(data, save, r);
+  if (c == null) return fail('max');
+  const cur = r.currency || 'water';
+  if ((save.wallet[cur] ?? 0) < c) return fail(cur);
+  /** @type {SaveData} */
+  const next = { ...save, wallet: { ...save.wallet, [cur]: save.wallet[cur] - c } };
+  if (r.track === 'power') {
+    next.levels = { ...save.levels, [r.towerId]: trackLevel(save, r) + 1 };
+  } else {
+    next.tracks = { ...save.tracks, [r.id]: (save.tracks[r.id] ?? 0) + 1 };
+  }
+  return ok(next);
 }
 
 /** Tower slots in the loadout: economy.loadoutSlots, +1 with the loadout_slot_5 milestone flag.
@@ -120,12 +169,42 @@ export function towerBaseStats(data, save, towerId) {
 }
 
 /**
- * Record a finished match: best stars, seeds, first-clear milestone (milestones.js), unlocks.
- * TODO(progression): port `recordMatch` (returns milestone + bonusSeeds for the results screen).
+ * Record a finished match into the save: best stars/wave per course, Seeds to the wallet, the course's milestone
+ * flag ("plant:x" etc., recorded for the garden) and — on the FIRST clear of a reward milestone course — the next
+ * cosmetic + blueprint (or bonus Seeds when blueprints run out; the prototype computed bonusSeeds but never paid
+ * them into the wallet — design says 3x, so we do). Pure: actions commits the save, emits 'milestone' and shows
+ * the results screen.
  * @param {GameData} data @param {SaveData} save
- * @param {{courseN: number, won: boolean, stars: number, seeds: number}} result
- * @returns {{save: SaveData, milestone: string | null, bonusSeeds: number}}
+ * @param {{courseN: number, won: boolean, stars: number, seeds: number, wavesCleared: number}} result
+ * @returns {{save: SaveData, milestone: {course: number, cosmetic: string | null, blueprint: string | null} | null, bonusSeeds: number}}
  */
 export function recordMatch(data, save, result) {
-  return todo('sim/garden/progression.recordMatch');
+  const id = `course_${result.courseN}`;
+  const rec = save.courses[id] ?? { stars: 0, best: 0 };
+  const firstClear = result.won && rec.stars === 0;
+  /** @type {SaveData} */
+  let next = {
+    ...save,
+    wallet: { ...save.wallet, seeds: save.wallet.seeds + result.seeds },
+    courses: {
+      ...save.courses,
+      [id]: { stars: Math.max(rec.stars, result.stars), best: Math.max(rec.best, result.wavesCleared) },
+    },
+  };
+  /** @type {{course: number, cosmetic: string | null, blueprint: string | null} | null} */
+  let milestone = null;
+  let bonusSeeds = 0;
+  if (result.won) {
+    const flag = data.raw.courses.milestones?.[String(result.courseN)];
+    if (flag && !next.unlocked.flags.includes(flag)) {
+      next = { ...next, unlocked: { ...next.unlocked, flags: [...next.unlocked.flags, flag] } };
+    }
+    if (firstClear && isMilestone(data, result.courseN)) {
+      const g = grantMilestone(data, next, result.courseN);
+      next = { ...g.save, wallet: { ...g.save.wallet, seeds: g.save.wallet.seeds + g.bonusSeeds } };
+      milestone = { course: result.courseN, cosmetic: g.cosmetic, blueprint: g.blueprint };
+      bonusSeeds = g.bonusSeeds;
+    }
+  }
+  return { save: next, milestone, bonusSeeds };
 }

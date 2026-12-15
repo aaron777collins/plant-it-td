@@ -99,7 +99,7 @@
  * @property {number} seedCost
  * @property {number} growSeconds
  * @property {number} waterPerHour
- * @property {number} [waterPerSecond]
+ * @property {number} waterPerSecond  (normalised: waterPerHour / 3600 when absent)
  * @property {string} unlocksTower
  * @property {string | null} unlockReq  course id required, null = available
  * @property {boolean} [startsMature]

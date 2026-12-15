@@ -93,7 +93,7 @@ describe('gen/course', () => {
     expect(minPath).toBeGreaterThanOrEqual(PATH_TILES[0]);
     expect(maxPath).toBeLessThanOrEqual(PATH_TILES[1] + 1);
     expect(minBuild).toBeGreaterThanOrEqual(20);
-    // eslint-disable-next-line no-console
+     
     console.info(`gen: path ${minPath}..${maxPath} tiles, min buildable near path ${minBuild}, forked courses ${forks}/${N}`);
   });
 
@@ -149,7 +149,7 @@ describe('gen/course', () => {
       if (c.routes.filter((r) => r.entrance === 0).length > 1) forked++;
     }
     expect(forked).toBeGreaterThan(0);
-    // eslint-disable-next-line no-console
+     
     console.info(`gen: ${forked}/293 courses >= 8 carry a fork`);
   });
 
