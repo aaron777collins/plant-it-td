@@ -1,5 +1,10 @@
 # Session progress log (AI working notes)
 
+> **⚠ UI STANDARD (Aaron, 2026-12-15):** the goal is the premium PNG mockups — `assets/premium-match.png`,
+> `assets/premium-garden.png`, `assets/premium-before-after.png`, `title-screen.png`, `loading-screen.png`.
+> Plans that targeted the HTML mockups were **way off**; the HTML is a secondary structure/token reference and
+> the PNGs win any disagreement. See the UI-phase item under "Then".
+
 Running log of what has been done and what is left, so work survives context compactions.
 Keep this file updated at the end of every work session / before compaction. Update BEFORE committing.
 
@@ -253,22 +258,30 @@ Keep this file updated at the end of every work session / before compaction. Upd
 
 ## Then (order matters; each step: implement + tests + check + commit + push)
 
-1. **UI phase** (Aaron's standard: match the MOCKUPS — match-ui-mockup.html / garden-ui-mockup.html /
-   title-screen.html — not the prototype's simpler screens; all text via t()/strings.json; press feedback
-   everywhere: animation + sound + tweened counters):
+1. **UI phase** — the visual standard is the PREMIUM PNG MOCKUPS (Aaron): `assets/premium-match.png`
+   and `assets/premium-garden.png` (before/after reference: `assets/premium-before-after.png`). The HTML
+   mockups (`match-ui-mockup.html`, `garden-ui-mockup.html`, `title-screen.html`) and their kit CSS are
+   SECONDARY structure/token references only (`--pk-*`/`pk-g-*` tokens, `pk-`/`pk-g-` classes) — Aaron:
+   "the HTML didn't necessarily match" the premium PNGs, so **when they disagree, the PNG wins**. Also
+   pinned: title/loading = `assets/title-screen.png` + `assets/loading-screen.png`; status looks =
+   `assets/status-closeup.png`; map/terrain looks = `assets/demo-map-*.png`, `path-demo.png`,
+   `end-*.png`, `demo-biomes.png`. All text via t()/strings.json; press feedback everywhere: animation
+   + sound + tweened counters:
    - `core/input.js` attachInput: gesture state machine over pointer events (middle/right/two-finger drag =
      pan, wheel/pinch = zoom at cursor 1..3, arrows pan, +/- zoom, 0 reset; tap = select/place; DOM-light).
    - 12 `ui/components/`: Capsule, WaveRibbon, SeedPacketDock, TowerPanel, StatMeter, SegmentedControl,
      RoundButton, TrackButton, PlotTile, Building, Modal, Toast (copy the priceButton.js pattern; `--pk-*`
      and `pk-g-*` kit tokens, no hard-coded colours).
    - 6 `ui/screens/`: title (+ loading: sprout grows as sprites rasterize, "tap anywhere" unlocks audio,
-     `?title` skips), mapSelect (frontier paging + mini-map previews + entrance/fork/milestone tags),
-     **match** (the big one: canvas + `createRenderer(...).draw(view, cam)` per frame — pass `biomes` in the
-     View; gestures via input.js; HUD publishes a MatchHud per frame from actions.liveMatch() (app/state.js);
-     tower panel; speed 1x/2x/3x + pause; biome ambient particles + backdrop tint from biomes.json), garden
-     (ONE painted scene per STYLE_GUIDE — not a tiled lawn; 150px beds + progress rings, building ghosts,
-     tower side panel with tracks, big Defend button; must never read as a menu), results (stars/seeds/
-     milestone), settings.
+     `?title` skips; visual standard `assets/title-screen.png` + `assets/loading-screen.png`),
+     mapSelect (frontier paging + mini-map previews + entrance/fork/milestone tags),
+     **match** (the big one — visual standard `assets/premium-match.png`: canvas +
+     `createRenderer(...).draw(view, cam)` per frame — pass `biomes` in the View; gestures via input.js;
+     HUD publishes a MatchHud per frame from actions.liveMatch() (app/state.js); tower panel; speed
+     1x/2x/3x + pause; biome ambient particles + backdrop tint from biomes.json), garden
+     (visual standard `assets/premium-garden.png`: ONE painted scene per STYLE_GUIDE — not a tiled lawn;
+     150px beds + progress rings, building ghosts, tower side panel with tracks, big Defend button;
+     must never read as a menu), results (stars/seeds/milestone), settings.
    - `src/main.js` error card replacement (friendly message + save export button).
    - Wire `bindAudio` (already implemented) into screens; audio/README "Event -> sound map" is the contract.
 2. **Post-UI checks**: Playwright smoke (desktop + phone screenshots); delete prototype UI/CSS as each new

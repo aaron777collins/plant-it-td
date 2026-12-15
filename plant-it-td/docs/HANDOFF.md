@@ -9,7 +9,7 @@ spec for how the final code should look (see [REBUILD.md](REBUILD.md)).
 The bar is **premium**: fun, polished and tactile, like a top mobile game. Match the art mockups, not the prototype.
 
 ## Where to write the code
-**`/mnt/project-files/plant-it-ts/`** is the codebase for the final game: modular JavaScript with JSDoc types
+**`plant-it-ts/`** is the codebase for the final game: modular JavaScript with JSDoc types
 (checked by `tsc`), an esbuild pipeline that outputs the single HTML file, lint rules that enforce the architecture,
 and tests. Core infrastructure is implemented and tested; everything else is a typed stub (`todo()`) that names the
 prototype code to port. Read its `README.md` and `docs/ARCHITECTURE.md` first.
@@ -23,7 +23,7 @@ prototype code to port. Read its `README.md` and `docs/ARCHITECTURE.md` first.
 5. Design doc (rules, intent, numbers explained): https://claude.ai/artifact/CMDstv8UBpCuB8EeSokYck
 6. [ATTACKS.md](ATTACKS.md) (how each plant attacks) and [DATA_SCHEMA.md](DATA_SCHEMA.md) (data shapes).
 
-All paths below are under `/mnt/project-files/`.
+All paths below are relative to the repo root (the folder holding `assets/`, `plant-it-ts/`, `plant-it-td/`).
 
 ## Data (numbers)
 | What | Where | Notes |
@@ -43,13 +43,14 @@ All paths below are under `/mnt/project-files/`.
 | Course biomes | `assets/biomes.json`, preview `assets/demo-biomes.png` | 7 biomes: grass recolour of every tile, extra decor, ambient particles, tint. |
 | Status effect look | `assets/status-closeup.png` | Slow, poison, armor break overlays. |
 
-## Premium look (the visual target, copy these)
+## Premium look (the visual target — copy these PNGs)
+**The standard (Aaron): the premium PNG mockups — `assets/premium-match.png` (match), `assets/premium-garden.png` (garden), `assets/premium-before-after.png` (before/after).** The HTML mockups below are **way off** from that standard: use them and the kit CSS as a secondary structure/token reference only — where they disagree with the PNGs, the PNG wins.
 Rules and motion specs: `assets/STYLE_GUIDE.md`. Live demos (open in a browser): `assets/match-ui-mockup.html` (battle), `assets/garden-ui-mockup.html` (garden with critters), `assets/title-screen.html` (loading + title), `assets/attack-demo.html` (every attack), `assets/asset-sheet.html` (every sprite), `audio/preview.html` (every sound and music track).
 
 | Screen | Mockup | Kit CSS | Classes |
 |---|---|---|---|
-| Match (HUD, wave ribbon, seed-packet dock, tower panel, range ring) | `assets/match-ui-mockup.html` / `.png` | `assets/match-ui-kit.css` | `pk-` |
-| Garden scene (lawn, patio, beds, progress tags, Finish-now popover, blueprint buildings, tower tracks panel, Defend button) | `assets/garden-ui-mockup.html` / `.png` | `assets/garden-ui-kit.css` | `pk-g-` |
+| Match (HUD, wave ribbon, seed-packet dock, tower panel, range ring) — **standard: `assets/premium-match.png`** | `match-ui-mockup.html` / `.png` (structure reference only) | `assets/match-ui-kit.css` | `pk-` |
+| Garden scene (lawn, patio, beds, progress tags, Finish-now popover, blueprint buildings, tower tracks panel, Defend button) — **standard: `assets/premium-garden.png`** | `garden-ui-mockup.html` / `.png` (structure reference only) | `assets/garden-ui-kit.css` | `pk-g-` |
 | Before/after reference | `assets/premium-before-after.png`, `premium-garden.png`, `premium-match.png` | | |
 | Map look (terrain, bridges, path ends) | `assets/demo-map-*.png`, `assets/source/demo-map.html`, `path-demo.png`, `end-*.png` | | |
 | Milestone rewards | `assets/milestone-art.png` | | |

@@ -30,14 +30,15 @@ tests green after each move.
 ## What to rebuild from scratch
 - **All UI screens** (`src/ui/*`): title, garden, map select, match HUD, tray, tower panel, results, settings.
 - **All UI CSS** (`assets/css/10-game.css`, `30-garden.css`): replace with the art thread's kits
-  (`assets/theme.css`, `assets/match-ui-kit.css` `pk-` classes) and their mockups
-  (`/mnt/project-files/assets/match-ui-mockup.html` + `.png`) and the garden kit (`assets/garden-ui-kit.css`, `pk-g-`
-  classes; mockup `/mnt/project-files/assets/garden-ui-mockup.html` + `.png`). Copy the mockups' structure exactly.
+  (`assets/theme.css`, `assets/match-ui-kit.css` `pk-` classes; `assets/garden-ui-kit.css` `pk-g-` classes).
+  **The visual standard (Aaron) is the premium PNGs — `assets/premium-match.png`, `assets/premium-garden.png`,
+  `assets/premium-before-after.png`. The HTML mockups (`match-ui-mockup.html`, `garden-ui-mockup.html`) are way
+  off from them: a secondary structure reference only — the PNGs win on any disagreement.**
 - **Renderer** (`src/render/renderer.js`): keep the camera idea (fit, zoom 1 to 3, pan) and the draw order, but
   split it into layers (terrain, path, decor, towers, enemies, projectiles, fx, overlays) as separate modules.
 - **Input** (`src/core/input.js`): keep the gesture rules (tap vs pan, middle/right drag, wheel, pinch).
 
-## Target architecture (now scaffolded in `/mnt/project-files/plant-it-ts/`)
+## Target architecture (now scaffolded in `plant-it-ts/`)
 Aaron chose **JavaScript with JSDoc types** (not TypeScript files). The scaffold implements this section; its
 `docs/ARCHITECTURE.md` is the binding version of these rules.
 

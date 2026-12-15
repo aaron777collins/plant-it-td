@@ -6,11 +6,11 @@ Everything the implementing AI must do to take the skeleton to a finished game l
 Work top to bottom; each phase ends in a playable build. Tick boxes as you go and keep this file current.
 
 - **Start at:** [HANDOFF.md](HANDOFF.md) (index of every asset, sound, mockup and data file) and [REBUILD.md](REBUILD.md).
-- **Write the game in:** `/mnt/project-files/plant-it-ts/` (typed JS scaffold; rules in its `docs/ARCHITECTURE.md`, stubs in `docs/TODO-CODE.md`).
-- **Audio integration:** `/mnt/project-files/audio/README.md`, section "TODO(audio)" (nearby sounds, settings toggles, remaining UI sounds).
+- **Write the game in:** `plant-it-ts/` (typed JS scaffold; rules in its `docs/ARCHITECTURE.md`, stubs in `docs/TODO-CODE.md`).
+- **Audio integration:** `audio/README.md`, section "TODO(audio)" (nearby sounds, settings toggles, remaining UI sounds).
 - **Read first:** [IMPLEMENTATION_GUIDE.md](IMPLEMENTATION_GUIDE.md) (rules + architecture), [DATA_SCHEMA.md](DATA_SCHEMA.md).
-- **Numbers:** `/mnt/project-files/design/balance.json` + design doc https://claude.ai/artifact/CMDstv8UBpCuB8EeSokYck
-- **Art/text:** `/mnt/project-files/assets/` (README lists every sprite id; `source/demo-map.html` shows terrain usage).
+- **Numbers:** `design/balance.json` + design doc https://claude.ai/artifact/CMDstv8UBpCuB8EeSokYck
+- **Art/text:** `assets/` (README lists every sprite id; `source/demo-map.html` shows terrain usage). **UI visual standard: the premium PNGs (`assets/premium-match.png`, `assets/premium-garden.png`, `assets/premium-before-after.png`) — the HTML mockups are way off; the PNGs win.**
 - Legend: ✅ already done in the skeleton (verify, don't rebuild) · ☐ to do · **(Q)** needs an owner decision (default in brackets).
 
 ## Aaron's decisions (all folded in below; code has `// TODO(...)` markers that name the matching item)
@@ -58,12 +58,12 @@ no console errors, no hard-coded balance numbers, all player text from strings.j
 - ✅ Reactive store (`core/store.js`) + reference priced button · ✅ actions (plant-it-ts `actions/actions.js` + boot wiring) · ☐ every priced control on the pattern in the new UI
 - ☐ Design tokens from the art kits (`theme.css`, `match-ui-kit.css` `--pk-*`); no hard-coded colours
 - ☐ UI components: Capsule, WaveRibbon, SeedPacketCard, TowerPanel, StatMeter, UpgradeButton, SegmentedControl, PlotTile, TrackButton, Modal, Toast
-- ☐ Match screen rebuilt from `/mnt/project-files/assets/match-ui-mockup.html` (HUD capsules, wave ribbon, packet dock, tower panel, dashed range + gold base ring)
-- ☐ Garden rebuilt from `/mnt/project-files/assets/garden-ui-mockup.html` (`pk-g-` kit): ONE painted scene (STYLE_GUIDE.md: not a tiled lawn; tiles are for match maps only) with trees, stone patio, 150px beds with progress-ring tags, "Finish now" popover, ghost blueprint buildings, tower side panel with tracks, big Defend button. It must never read as a menu
+- ☐ Match screen rebuilt — **visual standard: `assets/premium-match.png`** (the HTML mockup `match-ui-mockup.html` + `match-ui-kit.css` are a way-off secondary structure reference; the PNG wins on any disagreement): HUD capsules, wave ribbon, packet dock, tower panel, dashed range + gold base ring
+- ☐ Garden rebuilt — **visual standard: `assets/premium-garden.png`** (+ `assets/premium-before-after.png`; the HTML mockup `garden-ui-mockup.html` + `garden-ui-kit.css` `pk-g-` kit are a secondary structure reference — the PNG wins): ONE painted scene (STYLE_GUIDE.md: not a tiled lawn; tiles are for match maps only) with trees, stone patio, 150px beds with progress-ring tags, "Finish now" popover, ghost blueprint buildings, tower side panel with tracks, big Defend button. It must never read as a menu
 - ✅ Renderer split into layers + camera kept (plant-it-ts `src/render/`: terrain/towers/enemies/projectiles/overlays + fx world layer, pre-rendered per-course background, fit/zoom/pan camera, 39 layer tests)
 - ☐ Gesture rules kept (plant-it-ts `core/input.js` attachInput stub — pointer state machine)
 - ☐ Press feedback everywhere: animation + sound + tweened counters
-- ☐ Loading screen (sprout grows as sprites rasterize, "Tap anywhere to start" unlocks audio) + title: `assets/title-screen.html` (`?title` skips loading), `title-screen.png`, `loading-screen.png`
+- ☐ Loading screen (sprout grows as sprites rasterize, "Tap anywhere to start" unlocks audio) + title — visual standard: `assets/title-screen.png` + `assets/loading-screen.png` (`title-screen.html` with `?title` is the secondary structure reference)
 - ☐ Course biomes: per-biome grass recolour + decor DONE in the plant-it-ts renderer (spriteCache biome opts; terrain decor cells + 1-in-14 grass sprinkle from biomes.json) · ☐ ambient particles + backdrop tint still to wire (match screen) (preview `demo-biomes.png`)
 - ☐ Playwright smoke test with desktop + phone screenshots
 - ☐ Delete prototype UI/CSS as each new screen replaces it
