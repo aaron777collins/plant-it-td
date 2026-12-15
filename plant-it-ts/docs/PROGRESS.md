@@ -28,6 +28,8 @@ Keep this file updated at the end of every work session / before compaction. Upd
    (15 tests: courses 1..30 headless finish, determinism, rules) + types/world.js rewrite. 47 tests green.
 6. `815ea58` sim/garden: idle garden rules (garden/buildings/milestones/progression-REST/offline) + tests/
    garden.test.js (26 tests porting the prototype selftest garden/rewards/research sections). 73 tests green.
+7. `9f6386d` actions+boot: full action layer + composition-root wiring (offline gains, growth tick, autosave,
+   visibility flush) + tests/actions.test.js (12). 85 tests green; build 935.8 KB.
 
 ## Done
 
@@ -183,20 +185,51 @@ Keep this file updated at the end of every work session / before compaction. Upd
 - Full `npm run check` green: typecheck + lint clean (removed 2 unused eslint-disable directives in gen.test.js) +
   73 tests + build 906.7 KB. TODO-CODE.md regenerated: 88 -> 66 items (garden stubs implemented).
 
-## In progress: NOTHING — next up: actions + app boot.
+## Done (cont.): actions + boot — the only writers (commit `9f6386d`, 85 tests)
+
+- `src/actions/actions.js` (282 lines): every action = read store -> sim Result -> commit + emit + debounced
+  persist (2 s trailing; `flush()` on hide/import); failures emit `ui:deny {reason}` and change nothing. The live
+  Match lives in the closure OUTSIDE the store (the sim mutates it at 30 Hz; the match screen will publish a
+  MatchHud per frame via `liveMatch()`).
+- Match lifecycle: `startMatch(n)` checks the unlock rule (course n needs course n-1 stars > 0; course 1 always
+  open; IMPLEMENTATION_GUIDE), generates via a bounded `createCourseCache`, seeds `createRng(hashCourse(n) +
+  (attempt-1)*7919)` so replays differ but stay deterministic; tower actions resolve uid -> Tower (the sim takes
+  Tower objects, not uids); `nextWave` presses Start ('build' phase needs the player; 'between' auto-counts);
+  `quitMatch` = loss that still pays. An `events.on('match:end')` subscription RECORDS every finished match via
+  `recordMatch` (wallet, course record, milestone flags, bonusSeeds) — `MatchResult.seeds` ends up INCLUDING the
+  bonus per its typedef — and emits `milestone`.
+- Garden actions: plant/rush/buyPlot/upgradeBarrel/buyCompost/buyTrack (research found by id across all towers)/
+  build/setSkin (null resets)/setLoadout (slots+duplicates+locked checks)/updateSettings/exportSave/importSave
+  (import clears the live match + flushes at once). `rush` runs growthTick right after (matures immediately, per
+  the garden.js contract) and emits `garden:rush` with the exact water delta. `tick` (boot interval) matures due
+  plots, emits `garden:mature`, and unlocks the tower on a species' FIRST mature plant (`unlock:tower`).
+  `visitGarden` clears withered and is a no-op (no commit) when nothing is withered.
+- `src/app/boot.js`: applies `offlineGains` right after load (Water is credited into the wallet by the sim fn
+  itself) and passes a welcome-back summary through Services (`defaults` + `welcome`) to actions; 1 s growth tick;
+  visibilitychange -> `actions.flush()` + stop music, and on return re-emits `screen` so bindAudio resumes the
+  right track.
+- tests/actions.test.js (12): in-memory backend + fixed clock + deny/currency recorders. Covers the plant ->
+  tick -> mature -> unlock flow, every denial reason, rush costs + instant maturity, wallet deltas (60/80/200),
+  track/build/skin/loadout validation, startMatch gating, a HEADLESS course-1 WIN recorded + persisted through
+  flush (spread placement, towers cheat sunlight), quit-as-loss paying seeds, tower action validation (tile,
+  occupied, unknown uid, mode cycle, sell frees the tile), settings merge + persist, export/import round-trip +
+  bad-code deny + live-match clearing, welcome pass-through, visitGarden no-op.
+- Full `npm run check` green: typecheck + lint + 85 tests + build 935.8 KB.
+
+## In progress: NOTHING — next up: render + UI (the big remainder) + mockup fidelity audit.
 
 ## Then (order matters; each step: implement + tests + check + commit + push)
 
-1. **actions + app boot**: createActions (read store -> sim fn -> commit + emit + persist debounced; ui:deny on
-   fail); offline gains on boot (offlineGains credits the wallet itself) + welcome-back panel; autosave
-   (10s/visibilitychange); match actions drive a live Match instance held outside the store (app/state.js MatchHud
-   published per frame); garden visit clears withered; tickGrowth right after plant/rush commits + on an interval.
-2. **render + UI + fx + audio wiring** (the big remainder): spriteCache, renderer layers, particles port,
-   input gestures, UI components (copy priceButton.js pattern), screens from the mockups (match-ui-mockup.html,
-   garden-ui-mockup.html, title-screen.html), STYLE_GUIDE motion specs. Aaron's standard: the UI must match the
-   MOCKUPS, not the prototype's simpler screens — he expects the prototype "lacked a lot" of the premium look, so
-   audit both mockups against prototype gaps as we build each screen. Then the built game is playable end to
-   end and dist/plant-it-td.html replaces the stub-stop build.
+1. **render + UI + fx + audio wiring** (the big remainder): spriteCache, renderer layers, particles port
+   (fx/particles.js is a stub — port plant-it-td/src/fx/particles.js), input gestures, UI components (copy the
+   priceButton.js pattern), screens from the mockups (match-ui-mockup.html, garden-ui-mockup.html,
+   title-screen.html), STYLE_GUIDE motion specs. Aaron's standard: the UI must match the MOCKUPS, not the
+   prototype's simpler screens — he expects the prototype "lacked a lot" of the premium look, so audit both
+   mockups against prototype gaps as each screen is built. The match screen steps the live match via
+   actions.liveMatch() and publishes a MatchHud per frame (app/state.js).
+2. **balance bot + end-to-end verification**: port the prototype's tools/balance-sim.mjs to a headless runner,
+   compare against docs/balance-sim-latest.txt, and verify courses with realistic level/track growth; then the
+   whole game played end to end in a browser and dist/plant-it-td.html replaces the stub-stop build.
 
 ## Pitfalls / conventions learned
 
