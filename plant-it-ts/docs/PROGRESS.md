@@ -17,8 +17,12 @@ Keep this file updated at the end of every work session / before compaction. Upd
 
 1. `e804c5a` Initial import (whole project: design, assets, audio, prototype, ts scaffold).
 2. `ab21d37` data: normalise balance.json in GameData + validate cross-references + tests.
-3. (next commit) sim/gen: course generator port (rules/routes/terrain+bridges/waves/naming) + CoursesDef/
-   WaveTheme/BuildingBlueprint/PestEntry/RampSpec typedefs + tests/gen.test.js (7 tests, 300-course sweep).
+   NOTE: this commit passed tests+build locally but FAILED CI typecheck (4 pre-existing strict errors in
+   tests/pure.test.js) — I had run `npm test`, not `npm run check`. Lesson applied: always `npm run check`.
+3. `f38bbea` docs: session progress log (inherited the CI red).
+4. `3e9775b` sim/gen: course generator (rules/routes/terrain+bridges/waves/naming) + typed courses block
+   (CoursesDef/WaveTheme/BuildingBlueprint/PestEntry/RampSpec) + tests/gen.test.js (7 tests, 300-course sweep)
+   + the pure.test.js strict fixes. CI green; site redeployed (run 49456949598).
 
 ## Done
 
@@ -35,7 +39,7 @@ Keep this file updated at the end of every work session / before compaction. Upd
 - `src/core/math.js`: added `at(a, i)` helper (index access for known-good indices under noUncheckedIndexedAccess).
 - `src/types/world.js`: TerrainKind extended with `'bush'`; WaveSpawn gained optional `lane`.
 
-## Done (cont.): sim/gen — course generator (commit pending -> see git log)
+## Done (cont.): sim/gen — course generator (commit `3e9775b`, CI green)
 
 - `src/types/balance.js`: NEW typedefs CoursesDef (fully typed courses block: wavesPerCourse, bossWave, boss,
   hpMult/sunlightMult/seedMult {growth, softcapCourse, growthAfter}, hpWaveGrowth, waveBudget, bossWaveAddsShare,
