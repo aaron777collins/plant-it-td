@@ -3,7 +3,9 @@
 > **⚠ UI STANDARD (Aaron, 2026-12-15):** the goal is the premium PNG mockups — `assets/premium-match.png`,
 > `assets/premium-garden.png`, `assets/premium-before-after.png`, `title-screen.png`, `loading-screen.png`.
 > Plans that targeted the HTML mockups were **way off**; the HTML is a secondary structure/token reference and
-> the PNGs win any disagreement. See the UI-phase item under "Then".
+> the PNGs win any disagreement. **Aaron's nuance:** the PNGs are the goal to START from — the garden's final
+> vision goes beyond `premium-garden.png` (still crude in his eyes). Match the baseline, then iterate upward.
+> See the UI-phase item under "Then".
 
 Running log of what has been done and what is left, so work survives context compactions.
 Keep this file updated at the end of every work session / before compaction. Update BEFORE committing.

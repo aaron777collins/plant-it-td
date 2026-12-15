@@ -7,6 +7,9 @@
 > `garden-ui-mockup.html`, `title-screen.html`) are **WAY OFF** from that standard — any plan that pointed
 > at them was wrong. Use them (and the kit CSS) only as a secondary structure/token reference: where they
 > disagree with the PNGs, **the PNG wins**. Open the PNGs first and match them.
+> **Aaron's nuance:** these PNGs are the GOAL TO START from — and the garden's final vision goes *beyond*
+> `premium-garden.png` (he considers it still crude). Hit the PNG baseline first, then iterate upward;
+> don't treat the PNGs as a ceiling.
 
 Final AI:
 1. Read `plant-it-td/docs/HANDOFF.md`. It indexes every asset, sound, mockup and data file.

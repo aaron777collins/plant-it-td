@@ -16,7 +16,9 @@ npm install && npm run sync && npm run check
    `assets/premium-garden.png` (garden), `assets/premium-before-after.png`, `assets/title-screen.png`,
    `assets/loading-screen.png`, `assets/status-closeup.png`. The HTML mockups (`match-ui-mockup.html`,
    `garden-ui-mockup.html`, `title-screen.html`) are **way off** from that standard — they are a secondary
-   structure/token reference only; where they disagree with the PNGs, **the PNG wins**.
+   structure/token reference only; where they disagree with the PNGs, **the PNG wins**. The PNGs are the goal
+   to START from — the garden's final vision goes beyond `premium-garden.png` (Aaron: still crude); match the
+   baseline, then iterate upward.
 3. `assets/STYLE_GUIDE.md`: the premium feel, motion and sound specs (the premium PNGs win wherever they differ).
 4. `plant-it-td/docs/HANDOFF.md`: index of every asset, sound, mockup and data file.
 5. `plant-it-td/docs/TODO.md`: every feature and owner decision, phase by phase.

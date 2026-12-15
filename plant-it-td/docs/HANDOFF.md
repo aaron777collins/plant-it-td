@@ -44,7 +44,7 @@ All paths below are relative to the repo root (the folder holding `assets/`, `pl
 | Status effect look | `assets/status-closeup.png` | Slow, poison, armor break overlays. |
 
 ## Premium look (the visual target — copy these PNGs)
-**The standard (Aaron): the premium PNG mockups — `assets/premium-match.png` (match), `assets/premium-garden.png` (garden), `assets/premium-before-after.png` (before/after).** The HTML mockups below are **way off** from that standard: use them and the kit CSS as a secondary structure/token reference only — where they disagree with the PNGs, the PNG wins.
+**The standard (Aaron): the premium PNG mockups — `assets/premium-match.png` (match), `assets/premium-garden.png` (garden), `assets/premium-before-after.png` (before/after).** The HTML mockups below are **way off** from that standard: use them and the kit CSS as a secondary structure/token reference only — where they disagree with the PNGs, the PNG wins. Aaron's nuance: the PNGs are the goal to START from — the garden's final vision goes beyond `premium-garden.png` (still crude in his eyes); match the baseline, then iterate upward.
 Rules and motion specs: `assets/STYLE_GUIDE.md`. Live demos (open in a browser): `assets/match-ui-mockup.html` (battle), `assets/garden-ui-mockup.html` (garden with critters), `assets/title-screen.html` (loading + title), `assets/attack-demo.html` (every attack), `assets/asset-sheet.html` (every sprite), `audio/preview.html` (every sound and music track).
 
 | Screen | Mockup | Kit CSS | Classes |
