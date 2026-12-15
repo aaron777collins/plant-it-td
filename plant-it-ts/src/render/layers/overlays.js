@@ -1,6 +1,6 @@
 // Layer: overlays. Entrance warnings before a wave uses that lane — pulsing ring + mini icons of the pests that
-// lane gets (the prototype's TODO(entrances), done here) — fork chevrons where routes split, and a red last-heart
-// edge glow (the DOM HUD vignette/pill is the match screen's job; this frames the map itself).
+// lane gets (the prototype's entrance-warning gap, done here) — fork chevrons where routes split, and a red
+// last-heart edge glow (the DOM HUD vignette/pill is the match screen's job; this frames the map itself).
 import { TILE } from '../renderer.js';
 /** @import { View } from '../renderer.js' */
 /** @import { Course, MatchState, Wave } from '../../types/world.js' */
