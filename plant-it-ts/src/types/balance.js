@@ -119,16 +119,87 @@
  */
 
 /**
+ * One pest-pool entry (balance.courses.pestPool): which course it starts appearing on and its draw weight.
+ * @typedef {object} PestEntry
+ * @property {string} enemy
+ * @property {number} fromCourse
+ * @property {number} weight
+ */
+
+/**
+ * Chance ramp: 0 before `start`, then base + perCourse * (course - start), capped at `max`.
+ * @typedef {object} RampSpec
+ * @property {number} start
+ * @property {number} base
+ * @property {number} perCourse
+ * @property {number} max
+ */
+
+/**
  * Entrance/fork ramp knobs. balance.courses.entrances (design) wins; balance.procedural.routes overrides the
  * defaults in src/data/gameData.js. Merged in sim/gen/rules.js.
  * @typedef {object} RouteRulesDef
  * @property {number[][]} [maxEntrancesByCourse]   [fromCourse, total entrances]
- * @property {{start: number, base: number, perCourse: number, max: number}} [altEntranceWaveChance]
- * @property {{start: number, base: number, perCourse: number, max: number}} [splitWaveChance]
+ * @property {RampSpec} [altEntranceWaveChance]
+ * @property {RampSpec} [splitWaveChance]
  * @property {number} [forkFromCourse]
  * @property {number} [forkChance]
  * @property {number} [maxForks]
  * @property {number} [splitBudgetMult]
+ */
+
+/**
+ * One wave composition theme (balance.courses.themes). Enemies not listed use weightMult 1.
+ * @typedef {object} WaveTheme
+ * @property {string} id
+ * @property {Record<string, number>} weightMult   pest id -> weight multiplier under this theme
+ * @property {number} [fromCourse]                 theme only appears from this course (default 1)
+ */
+
+/**
+ * One garden building granted by a milestone (balance.courses.milestoneRewards.blueprints).
+ * @typedef {object} BuildingBlueprint
+ * @property {string} id
+ * @property {string} name
+ * @property {'growTimeMult' | 'waterRateMult' | 'compostCostMult' | 'extraPlots'} effect
+ * @property {number} amount   multiplier (<=1) for *Mult effects, count for extraPlots
+ * @property {number} buildCostSeeds
+ * @property {string} [science]
+ */
+
+/**
+ * The courses block, fully typed now that sim/gen reads it (waves, rules, naming, bloom, milestones).
+ * @typedef {object} CoursesDef
+ * @property {number} wavesPerCourse
+ * @property {number} bossWave                     wave number (1-based) that contains the boss
+ * @property {string} boss                         enemy id of the boss pest
+ * @property {{growth: number, softcapCourse: number, growthAfter: number, course1Mult?: number}} hpMult
+ * @property {{growth: number, softcapCourse: number, growthAfter: number}} sunlightMult
+ * @property {{growth: number, softcapCourse: number, growthAfter: number}} seedMult
+ * @property {number} hpWaveGrowth                 per-wave HP growth (applied at spawn: growth^waveIndex)
+ * @property {{base: number, perWave: number}} waveBudget   pest-HP budget: base + perWave * (wave - 1)
+ * @property {number} bossWaveAddsShare            boss wave budget share left for regular pests
+ * @property {number} maxPestsPerWave
+ * @property {number} maxTypeShareOfBudget         no single pest type may take more than this share
+ * @property {[number, number]} spawnGroupGapSeconds   delay between groups within a wave
+ * @property {Record<string, number>} [threatMult]      pest id -> HP-equivalent multiplier for budget
+ * @property {number} spawnWindowSeconds           seconds a group's spawns are spread over
+ * @property {[number, number]} typesPerWave       how many distinct pest types a wave picks
+ * @property {PestEntry[]} pestPool
+ * @property {{count: number, pool: string[]}} introWaves   first waves use a fixed pool instead of themes
+ * @property {WaveTheme[]} themes
+ * @property {boolean} noSameThemeTwiceInARow
+ * @property {number} armorWeightGrowthPerCourse   armored pests get extra budget weight per course
+ * @property {[string, string][]} biomes            [biome id, display name]; cycles every course
+ * @property {string} [naming]                      human-readable note; naming.js implements the rule
+ * @property {{pathTiles: [number, number], grid: [number, number]}} map
+ * @property {Record<string, string>} milestones     course number (string) -> grant string
+ *                                                   ("plant:<id>", "loadout_slot_5", "rain_barrel_max_6", ...)
+ * @property {number} bloomCourseEvery              every Nth course is a bloom course (double seeds)
+ * @property {number} bloomSeedMult
+ * @property {RouteRulesDef} entrances
+ * @property {{courses: number[], thenEvery: number, cosmetics: string[], blueprints: BuildingBlueprint[], rule?: string}} milestoneRewards
+ * @property {Record<string, unknown>} [replay]
  */
 
 /**
@@ -152,7 +223,7 @@
  * @property {PlantDef[]} plants
  * @property {Record<string, any>} garden
  * @property {ResearchDef[]} research
- * @property {Record<string, any>} courses
+ * @property {CoursesDef} courses
  * @property {Record<string, any>} infinite
  * @property {ProceduralDef} [procedural]   terrain + route knobs (defaults in src/data/gameData.js)
  */

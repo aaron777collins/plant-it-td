@@ -78,15 +78,15 @@ describe('game data from the real balance.json', () => {
     expect(snap.splashRadius).toBe(0);
     expect(data.tower('frostmint').attack).toBe('aura_pulse');
     // the vendored JSON itself is never mutated
-    expect(balance.towers.find((t) => t.id === 'sunburst_daisy').projectile.speed).toBe(0);
+    expect(balance.towers.find((t) => t.id === 'sunburst_daisy')?.projectile?.speed).toBe(0);
   });
   it('normalises enemies (traits are objects, flying/isBoss derived)', () => {
     const mole = data.enemy('mole');
     expect(mole.isBoss).toBe(true);
     expect(mole.traits.map((t) => t.type)).toContain('burrow');
-    expect(mole.traits.find((t) => t.type === 'burrow').every).toBe(8);
+    expect(mole.traits.find((t) => t.type === 'burrow')?.every).toBe(8);
     const slug = data.enemy('slug');
-    expect(slug.traits.find((t) => t.type === 'regen').delay).toBe(2);
+    expect(slug.traits.find((t) => t.type === 'regen')?.delay).toBe(2);
     expect(data.enemy('locust').flying).toBe(true);
     expect(data.enemy('aphid').isBoss).toBe(false);
   });
@@ -119,14 +119,14 @@ describe('validate (broken data fails loudly at boot)', () => {
     rejects((b) => { b.plants[0].unlocksTower = 'ghost_tower'; }, /unlocks unknown tower/);
     rejects((b) => { b.research[0].towerId = 'ghost'; }, /unknown tower/);
     rejects((b) => { b.research[0].costs = [5, 4]; }, /not ascending/);
-    rejects((b) => { b.towers.forEach((t) => { t.unlockedBy = 'thornling'; }); }, /no starter tower/);
+    rejects((b) => { for (const t of b.towers) t.unlockedBy = 'thornling'; }, /no starter tower/);
     rejects((b) => { b.towers[0].damage = undefined; }, /missing "damage"/);
     rejects((b) => { delete b.courses; }, /"courses" section is required/);
   });
 });
 
 // Every TODO stub becomes a real test as it is implemented. Pending ones are listed so the count is visible.
-describe.todo('gen/course: deterministic courses, entrance counts 1/2/3 by course, forks, buildable cells (port selftest)');
+// (gen/course is done: tests/gen.test.js.)
 describe.todo('td/match: headless match per course 1..30 finishes, perfect wave heals, last heart fires (port selftest)');
 describe.todo('garden: plant, rush, buy plot, barrel unlock at course 6, compost, buildings');
 describe.todo('balance bots: port tools/balance-sim.mjs and compare to docs/balance-sim-latest.txt');

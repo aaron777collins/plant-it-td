@@ -4,8 +4,10 @@
 /** @typedef {{tx: number, ty: number}} Tile */
 
 /**
- * Terrain letter per cell. Exact legend lives in src/sim/gen/terrain.js (TERRAIN).
- * @typedef {'grass' | 'path' | 'water' | 'sand' | 'stone' | 'rock' | 'decor' | 'bridge'} TerrainKind
+ * Terrain kind per cell. The legend (which sprites, buildable or not) lives in src/sim/gen/terrain.js (TERRAIN).
+ * 'decor' = grass with flowers/tall grass/mushrooms/pebbles (buildable); 'bush' = tree/bush/stump/log (blocked);
+ * 'bridge' = path cell over water (walkable, not buildable; counted as water for autotile masks).
+ * @typedef {'grass' | 'path' | 'water' | 'sand' | 'stone' | 'rock' | 'bush' | 'decor' | 'bridge'} TerrainKind
  */
 
 /**
@@ -20,6 +22,7 @@
  * @property {number} count
  * @property {number} gap     seconds between pests
  * @property {number} delay   seconds after wave start
+ * @property {number} [lane]  entrance index (set by the generator's assignLanes; bosses always 0)
  */
 
 /**

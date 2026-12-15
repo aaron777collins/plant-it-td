@@ -3,6 +3,12 @@
 
 /** @param {number} v @param {number} lo @param {number} hi */
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+/**
+ * Index access for indices the caller knows are in range (noUncheckedIndexedAccess would otherwise force a ??
+ * on every hot-loop read). Do not use for user input.
+ * @template T @param {readonly T[]} a @param {number} i @returns {T}
+ */
+export const at = (a, i) => /** @type {T} */ (a[i]);
 /** @param {number} a @param {number} b @param {number} t */
 export const lerp = (a, b, t) => a + (b - a) * t;
 /** @param {Vec} a @param {Vec} b */

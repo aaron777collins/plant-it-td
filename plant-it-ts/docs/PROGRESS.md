@@ -17,6 +17,8 @@ Keep this file updated at the end of every work session / before compaction. Upd
 
 1. `e804c5a` Initial import (whole project: design, assets, audio, prototype, ts scaffold).
 2. `ab21d37` data: normalise balance.json in GameData + validate cross-references + tests.
+3. (next commit) sim/gen: course generator port (rules/routes/terrain+bridges/waves/naming) + CoursesDef/
+   WaveTheme/BuildingBlueprint/PestEntry/RampSpec typedefs + tests/gen.test.js (7 tests, 300-course sweep).
 
 ## Done
 
@@ -33,48 +35,40 @@ Keep this file updated at the end of every work session / before compaction. Upd
 - `src/core/math.js`: added `at(a, i)` helper (index access for known-good indices under noUncheckedIndexedAccess).
 - `src/types/world.js`: TerrainKind extended with `'bush'`; WaveSpawn gained optional `lane`.
 
-## In progress: sim/gen (course generator) — NOT yet typechecked/green
+## Done (cont.): sim/gen — course generator (commit pending -> see git log)
 
-Files written (need verification + tests):
-- `src/sim/gen/rules.js` — courseRules(data, n) -> CourseRules {n,width,height,theme(biome id),biome(name),
-  entrances,maxForks,forkChance,ramps,bloom,milestone,pathMin,pathMax,straightBias,minBuildableNearPath,
-  themeTerrain,mult{hp,sunlight,seeds}}. Exports routeRules(data,n), curve(spec,n), THEME_TERRAIN (densities per
-  biome, port of prototype). NOTE: takes NO rng (deterministic by n) — the stub signature said (data,n,rng);
-  course.js calls courseRules(data, n). Update the stub JSDoc if tsc complains about the call site (it doesn't exist
-  anymore — course.js was rewritten).
-- `src/sim/gen/routes.js` — genPath (self-avoiding walk), link (weighted Dijkstra), clean, genExtraRoutes
-  (entrances join 30-75% along main, forks rejoin >=5 later, junctions >=3 apart), buildRoutes, generateRoutes
-  (single attempt; returns RouteLayout {entrances: Tile[], bed, routes, pathCells}). Best-of-N retry lives in
-  course.js (needs terrain to score).
-- `src/sim/gen/terrain.js` — generateTerrain(rules, layout, rng) -> {cells: TerrainKind[][], decor: string[][]};
-  noise blobs water/sand/stone (quantile thresholds), rock/bush/flowers scatter with DECOR sprite ids; bridges:
-  path cells whose water noise > water threshold become 'bridge'. BUILDABLE = {grass, decor, sand, stone}
-  (prototype '.*,:'). countBuildableNear(cells, pathCells, reach=2.5).
-- `src/sim/gen/waves.js` — generateWaves(data, rules, layout, rng) -> Wave[] (index 0-based, spawns with
-  gap/delay/lane, lanes, split, bonus, boss); assignLanes inside (split waves scale non-boss counts by
-  splitBudgetMult, boss always lane 0). hpWaveMult NOT stored (enemies.js applies hpWaveGrowth^index with
-  toFixed(4) rounding at spawn, matching prototype's stored rounded value).
-- `src/sim/gen/naming.js` — courseName(data, n, rng): biome name + loop number past first cycle. No RNG draws.
-- `src/sim/gen/course.js` — REWRITTEN: pipeline rules -> best-of-N {generateRoutes + generateTerrain, score =
-  (buildableNear >= min ? 10 : 0) + entrances, keep best, break at 10 + rules.entrances, 20 tries} ->
-  generateWaves -> Course object. createCourseCache unchanged.
+- `src/types/balance.js`: NEW typedefs CoursesDef (fully typed courses block: wavesPerCourse, bossWave, boss,
+  hpMult/sunlightMult/seedMult {growth, softcapCourse, growthAfter}, hpWaveGrowth, waveBudget, bossWaveAddsShare,
+  maxPestsPerWave, maxTypeShareOfBudget, spawnGroupGapSeconds, threatMult, spawnWindowSeconds, typesPerWave,
+  pestPool: PestEntry[], introWaves, themes: WaveTheme[], noSameThemeTwiceInARow, armorWeightGrowthPerCourse,
+  biomes, milestones, bloomCourseEvery, bloomSeedMult, entrances: RouteRulesDef, milestoneRewards w/ BuildingBlueprint[])
+  + WaveTheme, BuildingBlueprint, PestEntry, RampSpec typedefs. Balance.courses is now CoursesDef (was loose any).
+- `src/sim/gen/rules.js`: courseRules(data, n) (NO rng — deterministic by n), routeRules (courses.entrances wins
+  over data.routes), curve() softcap formula (verified identical to prototype), THEME_TERRAIN densities, isMilestoneCourse.
+- `src/sim/gen/routes.js`: genPath (self-avoiding walk, straightBias, 200 attempts or throw), link (weighted
+  Dijkstra), clean, genExtraRoutes (entrances join 30-75% along main; forks rejoin >=5 later; junctions >=3 apart),
+  buildRoutes (entrance x fork combos), generateRoutes -> RouteLayout {entrances (Tile per index), bed, routes, pathCells}.
+- `src/sim/gen/terrain.js`: generateTerrain -> {cells, decor}: path marking, value-noise water/sand/stone quantile
+  blobs, rock/bush/flowers scatter with DECOR sprite ids, BRIDGES on path cells whose water noise exceeds threshold
+  (the prototype's TODO(bridges) implemented). BUILDABLE = {grass, decor, sand, stone}. countBuildableNear (reach 2.5,
+  corner-corner like the prototype's buildableNearPath — NOTE: prototype's SCORING fn excluded stone; ours includes it).
+- `src/sim/gen/waves.js`: generateWaves (budget -> theme-weighted picks without replacement, intro waves 1-2 fixed
+  pool, boss wave 10 = mole + 45% budget, share/cap/lanes, gap = spawnWindow/count, group gaps 2-6s) + assignLanes
+  (split from course 10: all entrances, count x splitBudgetMult 0.8, bosses lane 0; alt-entrance from 6). Wave index
+  0-based; per-wave hpWaveMult NOT stored — enemies.js must apply `+(hpWaveGrowth ** index).toFixed(4)` at spawn.
+- `src/sim/gen/naming.js`: courseName — biome name + loop number past first cycle (`Backyard Meadow 2` at n=8).
+- `src/sim/gen/course.js`: generateCourse = rules -> best-of-20 {routes+terrain, score = (buildable>=min?10:0)+entrances,
+  break at 10+entrances} -> waves -> Course {n, id, name, theme, width, height, terrain, decor, entrances, bed,
+  routes, waves, mult{hp,sunlight,seeds}}. createCourseCache (bounded, evicts oldest).
+- `tests/gen.test.js` (7 tests, all green): 300-course sweep (playable, boss wave last, entrance counts 1/2/3 by band,
+  routes 1 for n<=5, route structure = entrance->bed adjacent/no-revisit, wave shape/lanes/caps/bonus, grid rects),
+  determinism + cache memo/eviction, difficulty curve + softcap, bloom seeds x2 (courses 10/20), naming cycle,
+  forks + alt/split lanes at n=12/30, bad course numbers throw.
+- Measured over 300 courses: path 28..38 tiles (design range), min buildable near path 59 (bar 20, generator bar 30),
+  forks on 70/293 (~24%) courses >= 8 — design wants 35% (open TODO item from the prototype, unchanged).
+- Full `npm run check` green: typecheck + lint + 32 tests + build 906.6 KB.
 
-### Immediate next steps for sim/gen
-
-1. `npm run typecheck` — fix remaining strict errors in terrain.js (countBuildableNear still uses
-   `cells[y][x]` raw; the free-loop/paint loop were patched to row()/drow(); parseKey added; `idx` imported
-   from core/math as `at as idx`). rules.js/waves.js/naming.js/course.js routes.js mostly patched already.
-2. `npm run lint` + fix.
-3. Write `tests/gen.test.js` (port of prototype selftest course sections):
-   - 200+ courses generate; waves.length === courses.wavesPerCourse; last wave boss === true; deterministic
-     (JSON equal for course 37 regenerated); path length within map.pathTiles [+1 tolerance];
-     >= 20 buildable near path (reach 2.5); water appears; entrance counts 1 (n<=5), 2 (6..14), 3 (>=15)
-     for n = 1,5,6,14,15,300; courses 1-5 have exactly 1 route; every spawn lane < entrances.length;
-     fork routes exist for some n >= 8 (count > 5 of 300; design wants 35%, prototype got ~20% — open item);
-     routes: first cell on an edge, last cell === bed, consecutive cells adjacent (manhattan 1), no duplicate
-     cells within a route; hpMult rises with n; bloom course 10 seeds > course 11; mult.hp course1 = curve*0.7.
-   - Remove the `describe.todo('gen/course ...')` line from tests/pure.test.js when done.
-4. `npm run check`, commit, push.
+## In progress: NOTHING — sim/gen is complete and committed. Next up: sim/td.
 
 ## Then (order matters; each step: implement + tests + check + commit + push)
 
@@ -128,10 +122,18 @@ Files written (need verification + tests):
 
 ## Pitfalls / conventions learned
 
-- `noUncheckedIndexedAccess` is ON: every array index read is T|undefined. Use `at()` from core/math for
-  known-good indices, or local cast helpers (row(y)). Comparisons (`x !== 'grass'`) are fine without casts.
+- Tile objects use `{tx, ty}` (NOT x/y) — routes/entrances/bed. Terrain grids are `[y][x]` arrays of TerrainKind.
+- vitest does NOT typecheck; `npm run check` (typecheck first) is the gate. Run it after every edit batch.
+- JSON-imported blocks infer `number[][]`/`string[][]`, not tuples: casting to `[number, number][]` needs a
+  double cast through `/** @type {any} */`. noUncheckedIndexedAccess also bites tuple-array indexing (`BIOMES[0]`).
+- Standalone arrow helpers (`const f = (p) => ...`) need JSDoc `@param` even when the call site is typed
+  (TS7006); callbacks on `any`-typed receivers also need param annotations.
+- `data.enemy(id)` THROWS on unknown ids (mustGet) — validate() guarantees balance.json references resolve, so
+  generator code can call it without undefined checks.
 - The `write` tool truncates very long files (~>10KB?) — write big files in two chunks (write then edit-append)
   or build with several edits. It fails with "JSON Parse error: Unterminated string".
+- `noUncheckedIndexedAccess` is ON: every array index read is T|undefined. Use `at()` from core/math for
+  known-good indices, or local cast helpers (row(y)). Comparisons (`x !== 'grass'`) are fine without casts.
 - tsconfig: strict, noUnusedLocals ON (unused params OFF). eslint enforces layer boundaries (sim cannot import
   ui/render/audio/fx/app; ui cannot import sim).
 - Tests: vitest, tests/*.test.js. Fixtures: `import balance from '../vendor/balance.json'` + createGameData.
