@@ -24,6 +24,8 @@ export const TILE = 64;
  * @property {ParticleSystem} fx
  * @property {number} alpha          interpolation between the last two sim steps (smooth motion at any fps)
  * @property {number} time           seconds, for idle animation
+ * @property {import('../types/content.js').BiomeData} [biomes]  biome palettes + decor (terrain layer recolours
+ *   grass and picks decor per course.theme; optional so tests/fakes can omit it)
  * @property {{selectedUid: number | null, hover: {tx: number, ty: number} | null, placing: string | null}} ui
  */
 
