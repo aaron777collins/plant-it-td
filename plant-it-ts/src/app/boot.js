@@ -12,7 +12,8 @@ import { createAudio, bindAudio } from '../audio/audio.js';
 import { createActions } from '../actions/actions.js';
 import { createRouter } from '../ui/router.js';
 import { createSpriteCache } from '../render/spriteCache.js';
-import { createParticles } from '../fx/particles.js';
+import { createParticles, bindParticles } from '../fx/particles.js';
+import { createCourseCache } from '../sim/gen/course.js';
 import { titleScreen } from '../ui/screens/title.js';
 import { gardenScreen } from '../ui/screens/garden.js';
 import { mapSelectScreen } from '../ui/screens/mapSelect.js';
@@ -52,9 +53,21 @@ export function boot(dom) {
   const store = createStore(/** @type {AppState} */ ({ save: gains.save, now: now(), match: null, screen: 'title' }));
   const audio = createAudio(() => store.get().save.settings);
   bindAudio(events, audio, (id) => data.enemy(id).isBoss);
-  const sprites = createSpriteCache(content.sprites(), content.potSkins());
-  const fx = createParticles(content.particles, { reducedMotion: () => store.get().save.settings.reducedMotion });
+  const sprites = createSpriteCache(content.sprites(), content.potSkins(), content.biomes);
+  const fx = createParticles(content.particles, {
+    reducedMotion: () => store.get().save.settings.reducedMotion,
+    screenShake: () => store.get().save.settings.screenShake,
+    sprites,
+  });
   const actions = createActions({ data, events, store, backend, now, defaults, welcome });
+  // Particle event wiring: texts anchor to the course (bed / map centre); the cloud fallback never double-emits
+  // with the sim's own td:cloud.
+  const course = createCourseCache(data);
+  bindParticles(events, fx, content.particles, {
+    getMatch: () => actions.liveMatch()?.state ?? null,
+    getCourse: course,
+    towerHasEffect: (id, type) => data.tower(id).effects.some((f) => f.type === type),
+  });
   const format = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format;
 
   /** @type {UiDeps} */
@@ -70,8 +83,16 @@ export function boot(dom) {
   deps.router = router;
 
   const loop = createLoop({
-    step: (dt) => router.current()?.step?.(dt),
-    render: (alpha, frameDt) => router.current()?.frame?.(alpha, frameDt),
+    step: (dt) => {
+      router.current()?.step?.(dt);
+      const live = actions.liveMatch();
+      if (live) fx.tickMatch(live.state, dt);   // cosmetic: status breaths, shrapnel pellets, projectile trails
+    },
+    render: (alpha, frameDt) => {
+      fx.update(frameDt);
+      router.current()?.frame?.(alpha, frameDt);
+      fx.drawOverlay();   // screen-layer canvas (#fx): garden drips, UI-anchored bursts
+    },
   });
   // Keep `now` live so growth timers and affordability update without any screen polling.
   setInterval(() => store.update((s) => ({ ...s, now: now() })), 250);

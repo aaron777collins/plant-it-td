@@ -40,7 +40,7 @@ ${vendor('match-ui-kit.css')}
 ${vendor('garden-ui-kit.css')}
 ${css}</style>
 </head><body>
-<canvas id="world"></canvas><div id="ui"></div><div id="toasts"></div>
+<canvas id="world"></canvas><canvas id="fx"></canvas><div id="ui"></div><div id="toasts"></div>
 <script>window.PIT=window.PIT||{};${noScriptEnd(vendor('sprites.js'))}
 ${noScriptEnd(vendor('sfx.js'))}</script>
 <script>${noScriptEnd(js)}</script>
