@@ -8,6 +8,8 @@
   place-items: center;
   padding: 16px;
   z-index: 50;
+  /* The match screen root is pointer-events:none (click-through HUD); a modal must capture input. */
+  pointer-events: auto;
 }
 .pk-modal {
   width: min(420px, 100%);

@@ -1,4 +1,7 @@
 /* App shell: full-screen canvas under the DOM UI. TODO(styles): safe-area insets, reduced-motion overrides. */
+/* Normalize: the hidden attribute must always win over author display rules (kit CSS sets display:flex on
+   .pk-price etc.; without this, hidden elements keep rendering AND intercepting clicks — pause-overlay bug). */
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; background: #7cc36a; font-family: var(--font-body); color: var(--c-ink); }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }

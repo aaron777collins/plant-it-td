@@ -47,6 +47,7 @@ body[data-screen="match"] #world:focus { outline: none; }   /* game keys live on
   z-index: 30;
 }
 .match-paused-text { font-size: 30px; padding: 14px 44px 15px; }
+/* (hidden state handled globally by [hidden]{display:none!important} in base.css — found by the smoke test.) */
 
 .match-quit-body { min-height: 4px; }
 .match-fallback { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); pointer-events: auto; }

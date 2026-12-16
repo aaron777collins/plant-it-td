@@ -80,11 +80,16 @@ export function mapSelectScreen(deps) {
     const play = el('button', {
       class: 'pk-go map-play',
       type: 'button',
-      onclick: () => {
+      onclick: (e) => {
+        e.stopPropagation();   // the card itself also starts the course; don't fire both
         if (deps.actions.startMatch(n).ok) deps.router.go('match', { course: n });
       },
     }, el('img', { class: 'map-play-ico', alt: '', src: deps.sprites.dataUrl('icon_play') }), deps.t('match.start'));
-    return el('div', { class: `course-card${unlocked ? '' : ' locked'}` },
+    // The whole card starts the course (the inner .map-play button keeps its own handler for keyboard users).
+    const start = unlocked
+      ? { onclick: () => { if (deps.actions.startMatch(n).ok) deps.router.go('match', { course: n }); } }
+      : {};
+    return el('div', { class: `course-card${unlocked ? '' : ' locked'}`, ...start },
       el('div', { class: 'cc-head' }, el('b', {}, String(n)), el('span', { class: 'cc-name' }, course.name)),
       preview(course),
       el('div', { class: 'cc-tags' },
