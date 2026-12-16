@@ -1,0 +1,2 @@
+/* roundButton.js: the kit sizes inline SVGs inside .pk-round (30 px); our icons are <img>, so size them to match. */
+.pk-round .pk-round-ico { width: 30px; height: 30px; }

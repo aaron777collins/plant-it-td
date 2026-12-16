@@ -1,0 +1,7 @@
+/* capsule.js: last-heart warning. The static red colour never depends on motion (base.css kills the pulse
+   animation under prefers-reduced-motion); colour via the --c-danger token. */
+.pk-cap.last-heart { color: var(--c-danger); animation: cap-pulse .9s ease-in-out infinite; }
+@keyframes cap-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}

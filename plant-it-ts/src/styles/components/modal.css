@@ -1,0 +1,23 @@
+/* modal.js: overlay positioning + dialog sizing on top of the kit (theme.css .modal-overlay supplies the tint,
+   pk-panel the premium card, pit-pop the opening animation — all existing classes/keyframes). The primary button
+   variant uses the --c-leaf token because the kit's pk-btn has no green variant. */
+.pk-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 50;
+}
+.pk-modal {
+  width: min(420px, 100%);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: pit-pop .18s ease-out;
+}
+.pk-modal-title { margin: 0; font: 600 20px/1.2 var(--font-display); color: var(--c-ink); }
+.pk-modal-btns { display: flex; gap: 10px; }
+.pk-modal-btns .pk-btn { flex: 1; }
+.pk-modal-btns .pk-btn.primary { background: var(--c-leaf); color: var(--c-paper); text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }

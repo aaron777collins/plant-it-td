@@ -1,0 +1,25 @@
+/* toast.js: fixed bottom-centre stack, non-interactive so it never blocks the game (the #ui > * rule would
+   otherwise force pointer-events on a direct child). Slide animations are killed by base.css under
+   prefers-reduced-motion; colours come from the kit's .toast class in theme.css. */
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 40;
+}
+#ui > .toast-stack { pointer-events: none; }
+.toast-stack .toast { animation: toast-in .18s var(--ease-pop); }
+.toast-stack .toast.out { animation: toast-out .2s ease-in forwards; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(6px); }
+}

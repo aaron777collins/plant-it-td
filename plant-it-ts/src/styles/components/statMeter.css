@@ -1,0 +1,2 @@
+/* statMeter.js: the kit sizes inline SVGs in .pk-stat (28 px); our icons are <img>, so size them to match. */
+.pk-stat .pk-stat-ico { width: 28px; height: 28px; }

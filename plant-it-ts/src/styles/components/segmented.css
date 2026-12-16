@@ -1,0 +1,3 @@
+/* segmented.js: the kit's `all:unset` on .pk-seg buttons removes focus styling; restore a visible focus ring
+   (accessibility rule: focus visible). Colour via the --c-ink token. */
+.pk-seg button:focus-visible { outline: 2px solid var(--c-ink); outline-offset: -3px; }
