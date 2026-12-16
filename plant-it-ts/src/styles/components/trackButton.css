@@ -1,0 +1,32 @@
+/* trackButton.js: the kit lays .pk-track out as a flex row (22px icon slot + .pk-pips); the component uses it as a
+   <button>, so reset the UA chrome here, size the <img> icons, and build the live price pill from tokens.
+   Disabled states: base.css .is-poor desaturates when unaffordable; :disabled opacity covers the maxed case. */
+.pk-track {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform var(--t-fast);
+}
+.pk-track:hover:not(:disabled) { transform: translateY(-2px); }
+.pk-track:active:not(:disabled) { transform: translateY(1px); }
+.pk-track:disabled { cursor: default; opacity: .6; }
+.pk-track:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.pk-track .pk-track-img { width: 22px; height: 22px; }
+.pk-track .pk-track-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 8px 2px 4px;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-paper);
+  font: 600 14px var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.pk-track .pk-track-cost img { width: 18px; height: 18px; }
+.pk-track .pk-track-maxed { margin-left: 6px; font: 800 12px var(--font-body); opacity: .75; }

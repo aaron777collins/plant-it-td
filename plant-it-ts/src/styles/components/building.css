@@ -1,0 +1,14 @@
+/* building.js: the kit styles .pk-g-bld (120px), .ghost (dashed blueprint spot), the .bp badge and .pk-g-tag;
+   stretch the <img> sprite/badge to fill their boxes, make the building feel pressable, and hang the inline
+   priceButton (barrel upgrade / blueprint build) under the tag. */
+.pk-g-bld { cursor: pointer; }
+.pk-g-bld .spr img { width: 100%; height: 100%; }
+.pk-g-bld .bp img { width: 100%; height: 100%; }
+.pk-g-bld-action {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 26px);
+  transform: translateX(-50%);
+  display: flex;
+  width: 170px;
+}

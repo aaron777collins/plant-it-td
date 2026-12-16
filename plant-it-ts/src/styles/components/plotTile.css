@@ -1,0 +1,13 @@
+/* plotTile.js: the kit positions .pk-g-plot (136px bed), overflows the sprite (.spr inset:-12px) and styles the
+   .pk-g-tag pill + .ring; the component uses it as a <button>, so reset the UA chrome and stretch the <img>
+   sprite to fill the .spr box. */
+.pk-g-plot {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.pk-g-plot:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.pk-g-plot .spr img { width: 100%; height: 100%; }
