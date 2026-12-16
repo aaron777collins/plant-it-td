@@ -71,7 +71,7 @@ export function boot(dom) {
   const format = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format;
 
   /** @type {UiDeps} */
-  const deps = /** @type {any} */ ({ store, events, data, actions, t, sprites, audio, format, fx });
+  const deps = /** @type {any} */ ({ store, events, data, actions, t, sprites, audio, format, fx, courses: course });
   const router = createRouter(dom.root, {
     title: () => titleScreen(deps),
     garden: () => gardenScreen(deps),

@@ -1,0 +1,44 @@
+/* mapSelect.js: header, course-card grid, mini-map previews and the pager. Colours/radii/shadows only via tokens;
+   locked cards reuse base.css's .is-poor trick (saturate/brightness filter). The pager arrows are glyphs (no text
+   to translate); their aria-labels are page numbers. */
+.screen-mapselect {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.map-head { display: flex; align-items: center; gap: 14px; flex: none; }
+.map-head h1 { margin: 0; font: 600 26px var(--font-display); color: var(--c-ink); text-shadow: var(--shadow-text); }
+.map-main { flex: 1; }
+.map-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.course-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 2.5px solid var(--c-ink);
+  background: var(--c-paper);
+  box-shadow: var(--shadow-text);
+}
+.course-card.locked { filter: saturate(.35) brightness(.92); }
+.cc-head { display: flex; align-items: baseline; gap: 8px; align-self: stretch; }
+.cc-head b { font: 600 22px var(--font-display); color: var(--c-ink); }
+.cc-name { font: 600 15px var(--font-body); color: var(--c-ink); }
+.course-preview { width: 100%; height: auto; border-radius: 10px; border: 2px solid var(--c-ink); }
+.cc-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.cc-bloom { background: var(--c-sun); color: var(--c-ink); }
+.cc-stars { display: flex; gap: 4px; }
+.cc-star { width: 22px; height: 22px; }
+.cc-lock { width: 30px; height: 30px; }
+.map-play { height: 44px; font-size: 16px; }
+.map-play-ico { width: 26px; height: 26px; }
+.map-pager { display: flex; align-items: center; justify-content: center; gap: 14px; flex: none; }
+.map-page { font: 600 16px var(--font-body); color: var(--c-ink); }
+.map-pager .pk-round { font: 600 18px var(--font-display); color: var(--c-ink); }
+.pk-round:disabled { opacity: .5; cursor: default; }

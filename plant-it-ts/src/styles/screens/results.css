@@ -1,0 +1,39 @@
+/* results.js: centred result panel, staggered star pop-in (base.css kills the animation under
+   prefers-reduced-motion), the Seeds reward row and the action buttons. Colours/radii/shadows only via tokens. */
+.screen-results {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.results-panel {
+  width: min(480px, 94vw);
+  box-sizing: border-box;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.results-banner { margin: 0; font: 600 32px var(--font-display); color: var(--c-leaf); text-shadow: var(--shadow-text); }
+.results-banner.lose { color: var(--c-danger); }
+.results-sub { margin: 0; font: 700 15px var(--font-body); color: var(--c-ink); }
+.results-stars { display: flex; gap: 8px; }
+.results-star { width: 56px; height: 56px; animation: star-pop .45s var(--ease-pop) backwards; }
+@keyframes star-pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+.results-perfect { margin: 0; font: 800 15px var(--font-body); color: var(--c-ink); }
+.results-reward { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 26px var(--font-display); color: var(--c-ink); }
+.results-reward-ico { width: 32px; height: 32px; }
+.results-next { height: 64px; padding: 0 26px; }
+.results-next-label { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.results-next-label small { font: 800 12px var(--font-body); opacity: .95; }
+.results-next-ico { width: 36px; height: 36px; }
+.results-btns { display: flex; gap: 12px; align-self: stretch; }
+.results-btn { height: 48px; font-size: 17px; }

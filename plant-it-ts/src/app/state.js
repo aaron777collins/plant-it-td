@@ -50,3 +50,34 @@ export const have = (s, currency) => (currency === 'sunlight' ? (s.match?.sunlig
 
 /** @param {AppState} s @param {'seeds' | 'water' | 'sunlight'} currency @param {number | null} cost */
 export const canAfford = (s, currency, cost) => cost != null && have(s, currency) >= cost;
+
+/**
+ * The player has something worth going back to: a planted plot, a course record, or any currency. The title screen
+ * shows "My Garden" only once this is true (a fresh save has nothing to return to).
+ * @param {AppState} s
+ */
+export const hasProgress = (s) =>
+  s.save.plots.some((p) => p.plantId != null) ||
+  Object.keys(s.save.courses).length > 0 ||
+  s.save.wallet.seeds > 0 ||
+  s.save.wallet.water > 0;
+
+/**
+ * Course n can be started right now. Mirrors actions.startMatch exactly (the source of truth): course 1 is always
+ * open, otherwise the previous course needs at least one star.
+ * @param {AppState} s @param {number} n
+ */
+export const courseUnlocked = (s, n) => n <= 1 || (s.save.courses[`course_${n - 1}`]?.stars ?? 0) > 0;
+
+/**
+ * The highest course the player can start: one past the highest starred course (course 1 until anything is starred).
+ * @param {AppState} s @returns {number}
+ */
+export const frontier = (s) => {
+  let cleared = 0;
+  for (const [id, rec] of Object.entries(s.save.courses)) {
+    const n = Number(id.slice('course_'.length));
+    if (Number.isInteger(n) && n > cleared && rec.stars > 0) cleared = n;
+  }
+  return cleared + 1;
+};
