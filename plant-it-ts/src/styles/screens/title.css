@@ -1,28 +1,237 @@
-/* title.js: layout for the title screen (visual standard: assets/title-screen.png). Colours/radii/shadows/fonts
-   only via tokens; the logo is the ui_logo sprite (vendor/sprites.js). */
+/* title.js: the premium title scene (visual standard: assets/title-screen.png, painted by
+   assets/source/title2.py). Full-bleed painted backdrop (titleScene's slice SVG) + a top-anchored content
+   column (bobbing logo, tagline pill, Defend! / My Garden), a gold Settings roundel top-right, flower beds with
+   swaying pots in the bottom corners and bees over the lawn. Colours are the mockup's paint; radii/shadows/fonts
+   follow the kit tokens (--pk-* via tokens.css) where they exist. Everything is scoped under .screen-title. */
+
 .screen-title {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
+  padding-top: 5vh; /* the mockup parks the logo 40px below the top of its 800px stage */
 }
-.title-logo { width: min(76vw, 560px); height: auto; }
+
+/* --- painted backdrop (decorative: never intercepts clicks, sits under the UI) --- */
+.title-bg { position: absolute; inset: 0; pointer-events: none; }
+.title-bg svg { display: block; width: 100%; height: 100%; }
+.title-cl {
+  transform: translate(-200px, var(--y));
+  animation: title-drift 120s linear infinite;
+  animation-delay: var(--d);
+}
+@keyframes title-drift { to { transform: translate(1400px, var(--y)); } }
+
+/* --- logo + tagline (positioned so they paint above the backdrop) --- */
+.title-logo {
+  position: relative;
+  width: min(760px, 92vw, 105vh);
+  height: auto;
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .25));
+  animation: title-bob 4.5s ease-in-out infinite;
+}
+@keyframes title-bob { 50% { transform: translateY(-8px); } }
+
 .title-tagline {
-  margin: 0;
-  font: 800 18px var(--font-body);
-  color: var(--c-ink);
-  background: var(--c-paper);
-  border: var(--outline);
-  border-radius: var(--radius-pill);
+  position: relative;
+  margin: 4px 0 0;
   padding: 8px 26px;
-  box-shadow: var(--shadow-text);
+  font: 800 20px/1 var(--font-body);
+  color: #3d2a17;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fffdf6, #f5e6c6);
+  border: 3px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 2px 0 #fff, 0 4px 0 var(--c-ink), 0 10px 18px rgba(0, 0, 0, .2);
 }
-.title-btns { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.title-play { height: 76px; padding: 0 38px; font-size: 32px; }
-.title-btn { width: 300px; height: 58px; font-size: 20px; }
-.title-ico { width: 34px; height: 34px; }
-.pk-go .title-ico { width: 44px; height: 44px; }
-.title-foot { margin: 0; font: 700 12px var(--font-body); color: var(--c-paper); opacity: .9; }
+
+/* --- menu buttons --- */
+.title-btns {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 36px;
+}
+.screen-title .title-play {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 92px;
+  padding: 0 44px 0 22px;
+  border: 3px solid var(--c-ink);
+  border-radius: 26px;
+  font: 700 40px/1 var(--font-display);
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+  background: linear-gradient(180deg, #8be074, #4fae45 55%, #2f8a3a);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 0 -5px 0 rgba(0, 0, 0, .15),
+    0 6px 0 var(--c-ink), 0 16px 24px rgba(0, 0, 0, .3);
+  cursor: pointer;
+  animation: title-pulse 3s ease-in-out infinite;
+  transition: transform .12s var(--ease-pop), box-shadow .12s;
+}
+.screen-title .title-play:hover { transform: translateY(-2px); }
+.screen-title .title-play:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), 0 2px 0 var(--c-ink);
+}
+.screen-title .title-play .title-ico { width: 60px; height: 60px; }
+@keyframes title-pulse {
+  0%, 80%, 100% {
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 0 -5px 0 rgba(0, 0, 0, .15),
+      0 6px 0 var(--c-ink), 0 16px 24px rgba(0, 0, 0, .3);
+  }
+  90% {
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 0 -5px 0 rgba(0, 0, 0, .15),
+      0 6px 0 var(--c-ink), 0 16px 24px rgba(0, 0, 0, .3), 0 0 0 10px rgba(255, 255, 255, .35);
+  }
+}
+
+/* My Garden: the mockup's paper button */
+.screen-title .title-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 72px;
+  padding: 0 30px 0 18px;
+  border: 3px solid var(--c-ink);
+  border-radius: 26px;
+  font: 700 26px/1 var(--font-display);
+  color: #3d2a17;
+  background: linear-gradient(180deg, #fffdf6, #f5e6c6);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(0, 0, 0, .07),
+    0 5px 0 var(--c-ink), 0 12px 18px rgba(0, 0, 0, .25);
+  cursor: pointer;
+  transition: transform .12s var(--ease-pop), box-shadow .12s;
+}
+.screen-title .title-btn:hover { transform: translateY(-2px); }
+.screen-title .title-btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 #fff, 0 2px 0 var(--c-ink);
+}
+.screen-title .title-btn .title-ico { width: 46px; height: 46px; }
+
+/* Settings: the mockup's gold roundel, top-right */
+.screen-title .title-settings {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid var(--c-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ffe27a, #ffc23c 60%, #f29a1a);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), 0 4px 0 var(--c-ink), 0 10px 16px rgba(0, 0, 0, .25);
+  transition: transform .12s var(--ease-pop), box-shadow .12s;
+}
+.screen-title .title-settings:hover { transform: translateY(-2px); }
+.screen-title .title-settings:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 1px 0 var(--c-ink);
+}
+.screen-title .title-settings .title-ico { width: 40px; height: 40px; }
+
+.screen-title button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* visually-hidden label (settings keeps its text for screen readers without showing it) */
+.screen-title .title-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- flower beds with swaying pots --- */
+.title-bed { position: absolute; bottom: 40px; width: 380px; height: 150px; }
+.title-bed-l { left: 40px; }
+.title-bed-r { right: 20px; }
+.title-bed::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 70px;
+  border-radius: 16px;
+  border: 4px solid var(--c-ink);
+  background: repeating-linear-gradient(180deg, #a8683a 0 20px, #8a5229 20px 23px);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, .25), 0 8px 0 rgba(0, 0, 0, .2);
+}
+.title-bed::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 56px;
+  height: 16px;
+  border-radius: 10px;
+  background: #5e3a1f;
+  border: 3px solid var(--c-ink);
+}
+.title-sway {
+  position: absolute;
+  bottom: 52px;
+  width: 112px;
+  height: 112px;
+  transform-origin: 50% 92%;
+  animation: title-sway 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .3));
+}
+.title-sway img { display: block; width: 100%; height: 100%; }
+@keyframes title-sway { 50% { transform: rotate(-3deg) scaleY(1.02); } }
+
+/* --- bees --- */
+.title-bee {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 3;
+  animation: title-bee 20s linear infinite;
+}
+/* drifts left, flips, drifts right (the bee sprite faces left); each bee overrides duration/delay */
+@keyframes title-bee {
+  0% { transform: translate(85px, 8px) scaleX(1); }
+  24% { transform: translate(10px, -14px) scaleX(1); }
+  49% { transform: translate(-85px, 6px) scaleX(1); }
+  50% { transform: translate(-85px, 6px) scaleX(-1); }
+  74% { transform: translate(-5px, -12px) scaleX(-1); }
+  99% { transform: translate(85px, 8px) scaleX(-1); }
+  100% { transform: translate(85px, 8px) scaleX(1); }
+}
+
+/* --- footer --- */
+.title-foot {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font: 800 12px var(--font-body);
+  color: #fff;
+  opacity: .85;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  white-space: nowrap;
+}
+
+/* smaller windows: tuck the beds away and tighten the column so nothing collides */
+@media (max-width: 1150px), (max-height: 720px) {
+  .title-bed { transform: scale(.72); }
+  .title-bed-l { transform-origin: bottom left; }
+  .title-bed-r { transform-origin: bottom right; }
+  .title-btns { margin-top: 24px; gap: 12px; }
+}
