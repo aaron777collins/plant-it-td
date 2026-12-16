@@ -13,6 +13,8 @@
  * @property {number} waveIndex
  * @property {number} waveTotal
  * @property {number} betweenT
+ * @property {number} [waveProgress] 0..1 progress through the running wave (the match screen publishes it while
+ *   a wave runs); the wave ribbon's bar uses it and falls back to phase maths when absent
  * @property {SelectedTowerHud | null} selected   the tower panel's data, null when nothing is selected
  * @property {string | null} placing
  * @property {boolean} lastHeart

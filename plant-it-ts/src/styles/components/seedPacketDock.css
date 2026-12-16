@@ -1,0 +1,13 @@
+/* seedPacketDock.js: the kit's .pk-card is a styled div; the component uses it as a <button>, so reset the UA
+   chrome here, size the <img> sprites (the kit sizes inline SVGs), and keep a visible focus ring. The --c1/--c2
+   tower colours come from the data-tower rules in tokens.css. */
+.pk-card {
+  appearance: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.pk-card:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; }
+.pk-card .pk-tw img { width: 68px; height: 68px; }
+.pk-card .pk-cost img { width: 18px; height: 18px; }
+.pk-card .pk-cost { font-variant-numeric: tabular-nums; }

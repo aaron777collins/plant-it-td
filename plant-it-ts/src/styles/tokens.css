@@ -12,4 +12,16 @@
   --radius-pill: 999px;
   --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
   --t-fast: 120ms;
+  --shadow-text: 0 2px 0 rgba(0, 0, 0, .3);
 }
+
+/* Per-tower accents (match-ui-mockup.html: dock cards and tower panel heads paint a --c1/--c2 gradient).
+   Components set data-tower on the element; the leaf default covers unknown towers. Listed after the default
+   so the attribute rules win at equal specificity. */
+.pk-card, .pk-head { --c1: var(--pk-leaf, #4fae45); --c2: var(--pk-leaf3, #1f6a2e); }
+[data-tower="thornling"] { --c1: #6cc45a; --c2: #2f8a3a; }
+[data-tower="frostmint"] { --c1: #9fe8ff; --c2: #3aa6d0; }
+[data-tower="sunburst_daisy"] { --c1: #ffd76a; --c2: #f29a1a; }
+[data-tower="snapjaw"] { --c1: #ff9fbd; --c2: #e0567f; }
+[data-tower="pinecone_mortar"] { --c1: #c49a6c; --c2: #7d4f2a; }
+[data-tower="spore_puffer"] { --c1: #cfb0ff; --c2: #8a5ad0; }

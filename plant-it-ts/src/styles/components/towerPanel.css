@@ -1,0 +1,24 @@
+/* towerPanel.js: the kit styles .pk-panel/.pk-head/.pk-medal/.pk-tiers/.pk-up/.pk-seg/.pk-foot/.pk-sell, but it
+   sizes inline SVGs while our icons are <img>, and its >span sizing rules assume the mockup's icon-wrapper spans;
+   reset the UA button chrome, size the <img> icons, and un-constrain the text spans we put inside the kit's
+   icon boxes. The --c1/--c2 head colours come from the data-tower rules in tokens.css. */
+.pk-panel .pk-x { appearance: none; padding: 0; }
+.pk-panel .pk-x:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.pk-panel .pk-medal img { width: 64px; height: 64px; margin-top: -4px; }
+.pk-statlist { display: contents; }
+.pk-panel .pk-up { font: inherit; text-align: left; }
+.pk-panel .pk-up:focus-visible { outline: 2px solid var(--c-paper); outline-offset: -5px; }
+.pk-panel .pk-up .pk-upico img { width: 34px; height: 34px; }
+.pk-panel .pk-up .pk-price .pk-price-ico { width: 24px; height: 24px; }
+/* the kit sizes every direct span child of .pk-price at 24 px (its icon wrapper); our amount is text */
+.pk-panel .pk-up .pk-price .pk-price-amount { width: auto; height: auto; }
+.pk-panel .pk-up:disabled { cursor: default; filter: saturate(.35) brightness(.92); }
+.pk-panel .pk-up:disabled:hover, .pk-panel .pk-up:disabled:active { transform: none; }
+.pk-panel .pk-sell:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.pk-panel .pk-sell img { width: 20px; height: 20px; }
+/* same kit >span rule on .pk-sell: keep the label's natural size */
+.pk-panel .pk-sell .pk-sell-text { width: auto; height: auto; }
+/* phones: the kit's fixed 330 px card would overflow; the screen places the panel as a bottom sheet */
+@media (max-width: 640px) {
+  .pk-panel { width: calc(100vw - 24px); }
+}

@@ -1,0 +1,9 @@
+/* waveRibbon.js: the kit covers .pk-wave/.pk-ribbon/.pk-wavebar; this adds the phase line and the boss-wave
+   warning styling (red ribbon + boss icon). Reduced motion: base.css already kills animations. */
+.pk-wave .pk-phase {
+  font: 800 13px var(--font-body);
+  color: var(--c-paper);
+  text-shadow: var(--shadow-text);
+}
+.pk-wave .pk-ribbon.boss { background: linear-gradient(180deg, var(--pk-red, #e8484a), var(--pk-red2, #b8292c)); }
+.pk-wave .pk-ribbon-ico { width: 24px; height: 24px; margin-right: 6px; vertical-align: -6px; }
