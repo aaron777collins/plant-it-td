@@ -6,6 +6,7 @@
   --c-leaf: var(--pk-leaf, #4fae45);
   --c-sun: var(--pk-sun, #ffc23c);
   --c-danger: var(--pk-red, #e8484a);
+  --c-hedge: #2b6a2f;   /* the garden's painted frame (garden-ui-mockup's body colour) behind the scaled scene */
   --font-display: var(--pk-disp, 'Fredoka', sans-serif);
   --font-body: var(--pk-body, 'Nunito', system-ui, sans-serif);
   --outline: 2.5px solid var(--c-ink);

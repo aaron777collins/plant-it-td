@@ -8,7 +8,7 @@ import { ok, fail } from '../sim/context.js';
 import { exportCode, importCode, persist } from '../core/storage.js';
 import { createRng, hashCourse } from '../core/rng.js';
 import { createCourseCache } from '../sim/gen/course.js';
-import { createMatch, startNextWave, quitMatch } from '../sim/td/match.js';
+import { createMatch, startNextWave, quitMatch, stepMatch as simStepMatch } from '../sim/td/match.js';
 import { placeTower as simPlace, upgradeTower as simUpgrade, sellTower as simSell, setTargetMode as simMode } from '../sim/td/towers.js';
 import { plant as simPlant, rush as simRush, buyPlot as simBuyPlot, upgradeBarrel as simBarrel, buyCompost as simCompost, tickGrowth } from '../sim/garden/garden.js';
 import { build as simBuild } from '../sim/garden/buildings.js';
@@ -36,6 +36,10 @@ import { buyTrack as simBuyTrack, loadoutSlots, recordMatch } from '../sim/garde
  * @property {(uid: number, mode: TargetMode) => Result<void>} setTargetMode
  * @property {() => Result<void>} nextWave
  * @property {() => Result<void>} quitMatch
+ * @property {(dt: number) => void} stepMatch  advance the live match one fixed step (the match screen's step hook;
+ *   a no-op when no match is running)
+ * @property {(hud: import('../app/state.js').MatchHud | null) => void} updateMatchHud  publish (or clear) the
+ *   MatchHud snapshot the DOM widgets read; the match screen calls it once per frame
  * @property {(patch: Partial<Settings>) => Result<void>} updateSettings
  * @property {() => string} exportSave
  * @property {(code: string) => Result<void>} importSave
@@ -241,6 +245,12 @@ export function createActions(services) {
       if (!live || live.state.phase === 'over') return deny('invalid');
       quitMatch(live);                                   // sim finishes it -> match:end -> recorded above
       return ok(undefined);
+    },
+    stepMatch(dt) {
+      if (live) simStepMatch(live, dt);
+    },
+    updateMatchHud(hud) {
+      store.update((s) => (s.match === hud ? s : { ...s, match: hud }));
     },
 
     // --- settings and the save itself ---

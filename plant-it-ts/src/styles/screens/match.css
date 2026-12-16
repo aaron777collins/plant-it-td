@@ -1,0 +1,59 @@
+/* match.js: the HUD sits around the #world canvas — the canvas is inset between the top bar and the dock strip so
+   the camera never draws under them (the stub contract: "the match camera excludes the dock strip"). The router sets
+   body[data-screen="match"] before mount, so the inset applies from the first frame; renderer.resize() reads the
+   real client box, so these constants only live here. Colours/radii only via kit classes + tokens. */
+body[data-screen="match"] #world { top: 96px; bottom: 156px; height: auto; }
+body[data-screen="match"] #world:focus { outline: none; }   /* game keys live on the canvas; the ring would frame the map */
+
+#ui > .screen-match { pointer-events: none; }   /* beats base.css's "#ui > *" so empty HUD space stays click-through */
+.screen-match { position: absolute; inset: 0; }
+
+.match-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 0;
+  box-sizing: border-box;
+}
+.match-caps { display: flex; gap: 10px; }
+.match-wave { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); }
+.match-controls { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+.match-send { display: flex; }
+
+.match-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  pointer-events: auto;
+}
+.match-panel { position: absolute; right: 18px; top: 104px; pointer-events: auto; }
+
+/* Pause overlay: click (or P) resumes. The tint is the only colour here; the ribbon is the kit's. */
+.match-paused {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 40, 16, .38);
+  pointer-events: auto;
+  z-index: 30;
+}
+.match-paused-text { font-size: 30px; padding: 14px 44px 15px; }
+
+.match-quit-body { min-height: 4px; }
+.match-fallback { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); pointer-events: auto; }
+
+/* phones: the kit's fixed-size panel becomes a bottom sheet (towerPanel.css) and the dock scrolls (.match-dock);
+   keep the top bar from wrapping into the field. */
+@media (max-width: 700px) {
+  body[data-screen="match"] #world { top: 84px; bottom: 148px; }
+  .match-panel { top: auto; bottom: 160px; right: 12px; }
+}

@@ -18,6 +18,8 @@
  * @property {SelectedTowerHud | null} selected   the tower panel's data, null when nothing is selected
  * @property {string | null} placing
  * @property {boolean} lastHeart
+ * @property {1 | 2 | 3} [speed]   the match screen's speed control (the speed round button's live label)
+ * @property {boolean} [paused]    the match screen's pause state (pause overlay + the pause button's icon)
  */
 
 /**

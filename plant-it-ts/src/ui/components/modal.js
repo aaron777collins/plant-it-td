@@ -8,7 +8,7 @@ import { el, Disposer } from '../dom.js';
 /** @import { Component } from '../dom.js' */
 /** @import { UiDeps } from '../deps.js' */
 
-/** @typedef {{title: string, body: Node, buttons: Array<{label: string, primary?: boolean, onPress: () => void}>}} ModalProps */
+/** @typedef {{title: string, body: Node, buttons: Array<{label: string, primary?: boolean, onPress?: () => void}>}} ModalProps */
 
 /**
  * @param {ModalProps} props
@@ -24,7 +24,7 @@ export function modal(props, deps) {
   const buttons = props.buttons.map((b) => el('button', {
     class: `pk-btn${b.primary ? ' primary' : ''}`,
     type: 'button',
-    onclick: () => { b.onPress(); close(); },
+    onclick: () => { b.onPress?.(); close(); },
   }, b.label));
   const box = el('div', { class: 'pk-panel pk-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': props.title },
     el('h2', { class: 'pk-modal-title' }, props.title),
