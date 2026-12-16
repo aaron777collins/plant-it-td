@@ -1,6 +1,7 @@
 // Terrain and decor around the routes: water ponds, sand, stone patios, rocks, trees, bushes, flowers, and bridges
-// where a stream crosses the path. Port of the prototype's paint() (plant-it-td/src/gen/course.js) plus the
-// prototype's TODO(bridges): a path cell whose water noise would have flooded it becomes a bridge instead.
+// where a stream crosses the path. Port of the prototype's paint() (plant-it-td/src/gen/course.js) plus its open
+// "Bridges" item (docs/TODO.md Phase 2), implemented here: a path cell whose water noise would have flooded it
+// becomes a bridge instead — the path runs over the stream.
 // Visual autotiling (masks + notches) is NOT done here; render/autotile.js derives it from these cells.
 import { at as idx } from '../../core/math.js';
 /** @import { Rng } from '../../core/rng.js' */
@@ -58,8 +59,9 @@ function parseKey(k) {
 
 /**
  * Paint terrain + decor. Path cells (from the layout) are never repainted, except that a path cell whose water
- * noise exceeds the water threshold becomes a bridge (the prototype's TODO(bridges): "let the generator run the
- * path across water (a stream crossing)").
+ * noise exceeds the water threshold becomes a bridge (the prototype's open "Bridges" item: "let the generator run
+ * the path across water (a stream crossing)"). Bridges stay walkable — routes are geometric, terrain is only the
+ * buildable/decor surface — and are not buildable (BUILDABLE below), per the TerrainKind contract in types/world.js.
  * @param {CourseRules} rules @param {RouteLayout} layout @param {Rng} rng
  * @returns {TerrainPaint}
  */

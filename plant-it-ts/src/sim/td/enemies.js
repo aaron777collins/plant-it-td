@@ -9,7 +9,9 @@ import { speedMult } from './effects.js';
 /**
  * Spawn a pest on `lane`'s routes (forks alternate via state.routeTurn so pests split evenly).
  * HP = def.hp * course hp mult * wave growth; bosses skip the wave growth. Wave growth is rounded to 4 decimals
- * (the prototype stored a rounded hpWaveMult per wave). Emits td:spawn.
+ * (the prototype stored a rounded hpWaveMult per wave). Pests with the `swarm` trait (aphids) also get a small
+ * deterministic offset along the path (ctx.rng, seeded by the caller), so they spawn in tight clumps and splash
+ * matters against them (docs/TODO.md Phase 1 "Aphid swarm trait"). Emits td:spawn.
  * @param {Match} match @param {string} enemyId @param {number} waveIndex @param {number} lane
  * @returns {Enemy}
  */
@@ -22,6 +24,7 @@ export function spawnEnemy(match, enemyId, waveIndex, lane) {
   const rs = match.grid.routesFrom(Math.min(Math.max(0, lane), match.grid.entrances - 1));
   state.routeTurn++;
   const route = at(rs, state.routeTurn % rs.length);
+  const dist = traitOf(def, 'swarm') ? match.ctx.rng.range(0, data.enemyTraits.swarmSpread) : 0;
   /** @type {Enemy} */
   const enemy = {
     uid: state.nextUid++,
@@ -29,7 +32,7 @@ export function spawnEnemy(match, enemyId, waveIndex, lane) {
     hp,
     maxHp: hp,
     route,
-    dist: 0,
+    dist,
     progress: 0,
     pos: { x: 0, y: 0 },
     dir: 0,

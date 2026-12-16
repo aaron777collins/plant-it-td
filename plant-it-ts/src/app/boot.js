@@ -98,11 +98,17 @@ export function boot(dom) {
   setInterval(() => store.update((s) => ({ ...s, now: now() })), 250);
   // Growth maturity tick (emits garden:mature / unlock:tower); actions also ticks right after a rush.
   setInterval(() => actions.tick(), 1000);
-  // Autosave lives in actions (persist debounced after every commit). On hide: flush + stop music; on return:
+  // Autosave lives in actions (persist debounced after every commit). On hide: flush + stop music, and pause a
+  // running match through the loop (its setPaused is the app's one pause flow); the player resumes it. On return:
   // re-emit the screen event so bindAudio resumes the right track.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { actions.flush(); audio.stopMusic(0.5); }
-    else events.emit('screen', { name: store.get().screen });
+    if (document.visibilityState === 'hidden') {
+      actions.flush();
+      audio.stopMusic(0.5);
+      if (actions.liveMatch()) loop.setPaused(true);
+    } else {
+      events.emit('screen', { name: store.get().screen });
+    }
   });
   router.go('title');
   loop.start();

@@ -30,7 +30,8 @@ import { towerBaseStats, loadoutSlots } from '../garden/progression.js';
 /**
  * Start a match on `course`. Start Sunlight/hearts from economy (x course mult); loadout from the save (unlocked
  * towers, capped by loadoutSlots); base stats for every unlocked tower. The caller seeds ctx.rng (course seed +
- * attempt count) — the sim never draws randomness itself, so matches are reproducible.
+ * attempt count) — the sim only ever draws randomness from that injected Rng (swarm spawn offsets), so matches are
+ * reproducible.
  * @param {SimContext} ctx @param {Course} course @param {SaveData} save
  * @returns {Match}
  */
@@ -109,10 +110,11 @@ export function stepMatch(match, dt) {
 /**
  * Seed-shrapnel patches (Mortar tier-3 "burn_patch" perk; the data type stays burn_patch — theme rule: real
  * biology, no fire) and spore clouds (Spore Puffer spore_cloud; Aaron: "per shot, slight linger for aoe"). Clouds
- * apply the tower's poison stacks to ground pests inside every tickEvery s. Zones never hit fliers.
+ * apply the tower's poison stacks to ground pests inside every tickEvery s. Zones never hit fliers. Exported for
+ * the selftest scenarios (tests/td-selftest.test.js) that drive zone ticks directly.
  * @param {Match} match @param {number} dt
  */
-function updateZones(match, dt) {
+export function updateZones(match, dt) {
   const state = match.state;
   for (const p of state.patches) {
     p.timeLeft -= dt;

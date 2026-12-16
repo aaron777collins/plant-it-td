@@ -24,6 +24,10 @@ export const DEFAULTS = Object.freeze({
     minBuildableNearPath: 30,
     themes: {},
   },
+  // Enemy-trait knobs balance.json has no block for yet (design thread owns it; add the block there when it lands).
+  // swarmSpread: pests with the `swarm` trait spawn within this many tiles along the path of their group, so they
+  // arrive in tight clumps and splash matters (docs/TODO.md Phase 1 "Aphid swarm trait").
+  enemyTraits: Object.freeze({ swarmSpread: 0.5 }),
 });
 
 /**
@@ -39,6 +43,7 @@ export const DEFAULTS = Object.freeze({
  * @property {string[]} starterTowers   towers with unlockedBy === null
  * @property {typeof DEFAULTS.routes} routes   entrance/fork fallbacks; balance.courses.entrances wins (rules.js)
  * @property {import('../types/balance.js').ProceduralDef} procedural
+ * @property {typeof DEFAULTS.enemyTraits} enemyTraits   enemy-trait knobs (no balance.json block yet)
  */
 
 /**
@@ -70,6 +75,7 @@ export function createGameData(raw) {
       minBuildableNearPath: b.procedural?.minBuildableNearPath ?? DEFAULTS.procedural.minBuildableNearPath,
       themes: b.procedural?.themes ?? DEFAULTS.procedural.themes,
     },
+    enemyTraits: DEFAULTS.enemyTraits,
   };
 }
 

@@ -1,6 +1,6 @@
 // Tower-defense sim rules: damage/effects/status, economy payouts, tower actions, headless full matches.
 // The headless matches are the balance backbone: courses 1..30 must finish without throwing, and identical
-// setups must produce identical results (the sim never draws randomness; ctx.rng is seeded by the caller).
+// setups must produce identical results (the sim only draws randomness from the seeded ctx.rng).
 import { describe, it, expect } from 'vitest';
 import { createGameData } from '../src/data/gameData.js';
 import { createEventBus } from '../src/core/events.js';

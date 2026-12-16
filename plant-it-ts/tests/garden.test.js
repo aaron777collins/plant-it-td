@@ -188,9 +188,13 @@ describe('plots and rush', () => {
     const r = g.buyPlot(data, full);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toBe('max');
-    // buildings extend the yard; past-maxPlots plots use the last listed cost (prototype GUESS, TODO(design))
+    // buildings extend the yard; past-maxPlots plots cost the last listed plotCost (decision confirmed
+    // 2026-12-16 while shipping — see the note in sim/garden/garden.js nextPlotCost)
     const ext = { ...full, buildings: ['cold_frame', 'greenhouse'] };
     expect(g.nextPlotCost(data, ext)).toBe(G.plotCosts[G.plotCosts.length - 1]);   // 1025
+    const bought = must(g.buyPlot(data, ext));
+    expect(bought.plots).toHaveLength(G.maxPlots + 1);
+    expect(bought.wallet.seeds).toBe(1e6 - G.plotCosts[0] - G.plotCosts[G.plotCosts.length - 1]);
     const poor = g.buyPlot(data, { ...ext, wallet: { seeds: 10, water: 1e6 } });
     expect(poor.ok).toBe(false);
     if (!poor.ok) expect(poor.reason).toBe('seeds');

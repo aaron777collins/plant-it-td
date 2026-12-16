@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createGameData } from '../src/data/gameData.js';
 import { generateCourse, createCourseCache } from '../src/sim/gen/course.js';
 import { courseRules, curve } from '../src/sim/gen/rules.js';
-import { countBuildableNear } from '../src/sim/gen/terrain.js';
+import { countBuildableNear, BUILDABLE } from '../src/sim/gen/terrain.js';
 import balance from '../vendor/balance.json';
 
 const data = createGameData(/** @type {any} */ (balance));
@@ -95,6 +95,38 @@ describe('gen/course', () => {
     expect(minBuild).toBeGreaterThanOrEqual(20);
      
     console.info(`gen: path ${minPath}..${maxPath} tiles, min buildable near path ${minBuild}, forked courses ${forks}/${N}`);
+  });
+
+  it('streams crossing the path become bridges: on the path, not buildable, nothing else changes', () => {
+    // TerrainKind contract (types/world.js): 'bridge' = path cell over water — walkable (routes are geometric,
+    // terrain is not consulted for walking) and NOT buildable (BUILDABLE is the buildability reference).
+    expect(BUILDABLE.has('bridge')).toBe(false);
+    let coursesWithBridges = 0, bridgeCells = 0;
+    for (let n = 1; n <= N; n++) {
+      const c = generateCourse(data, n);
+      /** @type {Set<string>} */
+      const pathCells = new Set();
+      for (const r of c.routes) for (const p of r.cells) pathCells.add(`${p.tx},${p.ty}`);
+      let path = 0, bridges = 0;
+      for (let y = 0; y < c.height; y++) {
+        for (let x = 0; x < c.width; x++) {
+          const kind = /** @type {string} */ (c.terrain[y]?.[x]);
+          if (kind === 'path') path++;
+          else if (kind === 'bridge') {
+            bridges++;
+            // Every bridge sits on a route cell (walkable); bridges are carved out of the path, so nothing
+            // else in the grid changes when a stream crosses it.
+            expect(pathCells.has(`${x},${y}`), `course ${n}: bridge off the path at ${x},${y}`).toBe(true);
+          }
+        }
+      }
+      expect(path + bridges, `course ${n}: path+bridge cells != route cells`).toBe(pathCells.size);
+      if (bridges > 0) coursesWithBridges++;
+      bridgeCells += bridges;
+    }
+    expect(coursesWithBridges).toBeGreaterThan(0);
+     
+    console.info(`gen: bridges on ${coursesWithBridges}/${N} courses (${bridgeCells} cells)`);
   });
 
   it('is deterministic and the cache memoises (and evicts)', () => {

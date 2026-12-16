@@ -136,7 +136,9 @@ export function nextPlotCost(data, save) {
   const G = data.raw.garden;
   const n = save.plots.length;
   if (n >= G.maxPlots + buildingSum(data, save, 'extraPlots')) return null;
-  // Prototype GUESS kept (TODO(design): confirm): plots past maxPlots cost the last listed plotCost.
+  // Decision (default confirmed 2026-12-16 while shipping; was the prototype's garden.js GUESS): plots past
+  // maxPlots — including the ones Cold Frame/Greenhouse add — cost the last listed plotCost.
+  // Pinned by tests/garden.test.js "plots: 60/90/... up to maxPlots".
   if (n >= G.maxPlots) return at(G.plotCosts, G.plotCosts.length - 1) ?? null;
   return G.plotCosts[n - G.startPlots] ?? null;
 }
