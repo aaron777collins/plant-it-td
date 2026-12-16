@@ -11,6 +11,8 @@ import { easeOutCubic } from '../components/capsule.js';
 
 /** Seeds count-up length in ms (rendering constant; lives next to its use). */
 const COUNT_UP_MS = 900;
+/** Star pop-in stagger in ms: the CSS animation delay and the 'star' chime timers share this value. */
+const STAR_STAGGER_MS = 180;
 
 /**
  * @param {UiDeps} deps
@@ -41,10 +43,21 @@ export function resultsScreen(deps) {
     class: 'results-star',
     alt: '',
     src: deps.sprites.dataUrl(result.stars >= k ? 'icon_star' : 'icon_star_empty'),
-    style: { animationDelay: `${(k - 1) * 180}ms` },
+    style: { animationDelay: `${(k - 1) * STAR_STAGGER_MS}ms` },
   }));
 
+  // Star chimes (audio/README.md item 1): each EARNED star pops in on the CSS stagger and chimes as
+  // it pops (empty stars pop silently). Timers die with the screen.
+  /** @type {Array<ReturnType<typeof setTimeout>>} */
+  const starTimers = [];
+  for (let k = 1; k <= result.stars; k++) {
+    starTimers.push(setTimeout(() => deps.audio.play('star', { n: k }), (k - 1) * STAR_STAGGER_MS));
+  }
+
   // Seeds count-up: rAF + ease-out; reduced motion (the player's setting or the OS preference) jumps to the end.
+  // Animated runs carry the count-up audio (audio/README.md item 1): a 'tick' per seed the counter steps over (n =
+  // step index, sfx raises the pitch with it) and a 'coin' when the total lands. The reduced-motion jump has no
+  // count-up, so it stays silent.
   const seedsNum = el('span', {});
   /** @param {number} n */
   const paint = (n) => { seedsNum.textContent = deps.t('match.reward', { seeds: String(Math.round(n)) }); };
@@ -56,11 +69,22 @@ export function resultsScreen(deps) {
     paint(result.seeds);
   } else {
     const start = performance.now();
+    /** Last painted integer: the counter "steps" once per seed it crosses. */
+    let lastShown = -1;
+    /** Tick index -> rising pitch (sfx caps the rise at n = 20 and rate-limits bursts). */
+    let ticks = 0;
     /** @param {number} now */
     const step = (now) => {
       const p = Math.min(1, (now - start) / COUNT_UP_MS);
-      paint(result.seeds * easeOutCubic(p));
+      const v = result.seeds * easeOutCubic(p);
+      const shown = Math.round(v);
+      if (shown !== lastShown) {
+        lastShown = shown;
+        deps.audio.play('tick', { n: ticks++ });
+      }
+      paint(v);
       if (p < 1) raf = requestAnimationFrame(step);
+      else deps.audio.play('coin');   // the count landed
     };
     raf = requestAnimationFrame(step);
   }
@@ -107,6 +131,6 @@ export function resultsScreen(deps) {
 
   return {
     mount(r) { r.append(root); },
-    destroy() { cancelAnimationFrame(raf); bag.dispose(); root.remove(); },
+    destroy() { cancelAnimationFrame(raf); for (const t of starTimers) clearTimeout(t); bag.dispose(); root.remove(); },
   };
 }

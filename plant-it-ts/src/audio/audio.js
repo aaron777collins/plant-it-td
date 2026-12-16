@@ -61,6 +61,9 @@ export function createAudio(getSettings) {
 const SCREEN_MUSIC = /** @type {const} */ ({ title: 'garden', garden: 'garden', mapSelect: 'garden', settings: null, match: 'battle', results: 'garden' });
 const RESULTS_MUSIC_DELAY_MS = 3000;
 const LAST_HEART_REPEAT_MS = 4000;
+// Snapjaw bite choreography (particles.json towerAttacks.snapjaw.timing): the trap snaps shut on the bite
+// (td:impact) and eases back open `shut` s later — that reopen is the jaw_reopen one-shot (audio/README.md item 1).
+const SNAPJAW_REOPEN_DELAY_MS = ((content.particles.towerAttacks?.snapjaw?.timing?.shut) ?? 0.3) * 1000;
 
 /**
  * Wire game events to sounds and music. Returns an unbind function.
@@ -73,6 +76,8 @@ export function bindAudio(events, audio, isBoss) {
   let musicTimer;
   /** @type {ReturnType<typeof setInterval> | undefined} */
   let heartTimer;
+  /** Pending Snapjaw reopen one-shots (cleared on unbind). @type {Set<ReturnType<typeof setTimeout>>} */
+  const jawTimers = new Set();
   const stopHeart = () => { clearInterval(heartTimer); heartTimer = undefined; };
   const offs = [
     events.on('screen', ({ name }) => {
@@ -95,12 +100,24 @@ export function bindAudio(events, audio, isBoss) {
     events.on('td:sell', () => audio.play('sell')),
     events.on('td:upgrade', ({ tower }) => audio.play('upgrade', { tier: tower.tier })),
     events.on('td:shoot', ({ tower }) => audio.play(`shoot_${tower.id}`, { tier: tower.tier })),
-    events.on('td:impact', ({ kind }) => audio.play(`impact_${kind}`)),
+    events.on('td:impact', ({ kind }) => {
+      audio.play(`impact_${kind}`);
+      if (kind === 'snapjaw') {
+        const t = setTimeout(() => { jawTimers.delete(t); audio.play('jaw_reopen'); }, SNAPJAW_REOPEN_DELAY_MS);
+        jawTimers.add(t);
+      }
+    }),
     events.on('td:hit', ({ armored }) => audio.play(armored ? 'hit_armor' : 'hit')),
     events.on('td:kill', ({ enemy }) => audio.play(`kill_${enemy.id}`)),
     events.on('td:leak', () => audio.play('leak')),
     events.on('match:wave', () => audio.play('wave_start')),
     events.on('ui:deny', () => audio.play('deny')),
   ];
-  return () => { clearTimeout(musicTimer); stopHeart(); offs.forEach((off) => off()); };
+  return () => {
+    clearTimeout(musicTimer);
+    stopHeart();
+    for (const t of jawTimers) clearTimeout(t);
+    jawTimers.clear();
+    offs.forEach((off) => off());
+  };
 }

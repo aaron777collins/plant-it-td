@@ -7,6 +7,7 @@ import { createGameData } from '../src/data/gameData.js';
 import { waveRibbon } from '../src/ui/components/waveRibbon.js';
 import { seedPacketDock } from '../src/ui/components/seedPacketDock.js';
 import { towerPanel } from '../src/ui/components/towerPanel.js';
+import { silentAudio } from '../src/audio/audio.js';
 import balance from '../vendor/balance.json';
 /** @import { AppState } from '../src/app/state.js' */
 /** @import { MatchHud } from '../src/app/state.js' */
@@ -32,6 +33,7 @@ function makeDeps(state, actions = {}) {
     format: fmt,
     data,
     actions,
+    audio: silentAudio,
   }));
 }
 

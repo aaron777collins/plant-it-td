@@ -20,6 +20,7 @@ import { toast } from '../components/toast.js';
 import { modal } from '../components/modal.js';
 import { bindDenyToasts } from '../deny.js';
 import { buildMatchHud } from './match/matchHud.js';
+import { createNearbyListener, matchEmitters, NEARBY_TICK_MS } from '../../audio/nearby.js';
 /** @import { Screen } from '../router.js' */
 /** @import { UiDeps } from '../deps.js' */
 /** @import { Match } from '../../sim/td/match.js' */
@@ -58,8 +59,24 @@ export function matchScreen(deps) {
   let ro = null;
 
   const towerIds = deps.data.towers.map((t) => t.id);
+  /** Every store-subscribing widget this screen owns; destroy() disposes them all.
+   * @type {Array<{destroy: () => void}>} */
+  const widgets = [];
   const toasts = toast({}, deps);
+  widgets.push(toasts);
   bag.add(bindDenyToasts(toasts, deps));
+
+  // --- nearby ambience (audio/README.md item 2) ---
+  // Listener = cursor world px (hover) or last touch point (tap; kept 3 s after the finger lifts). Emitters are
+  // rebuilt from the live match ~every 100 ms and on pointer moves; bindAudio stops nearby on screen changes.
+  const nearby = createNearbyListener();
+  /** Sunburst Daisy aim memory for the "turning" condition (uid -> last aim). @type {Map<number, number>} */
+  const daisyAims = new Map();
+  let nearbyT = 0;   // ms since the last nearby refresh
+  const pushNearby = () => {
+    if (!live) return;
+    deps.audio.nearby(nearby.listener(), matchEmitters(live, daisyAims));
+  };
 
   // --- HUD ---
   const sendWrap = el('div', { class: 'match-send', hidden: true });
@@ -72,9 +89,15 @@ export function matchScreen(deps) {
       const pct = Math.round(deps.data.raw.economy.callEarlyBonus * 100);
       return deps.t('hud.nextWaveEarly', { bonus: `${pct}%` });
     },
-    onPress: () => deps.actions.nextWave(),
+    onPress: () => {
+      // "Send early" horn (audio/README.md item 1); the plain build-phase Start stays silent — wave_start covers it.
+      const phase = deps.store.get().match?.phase;
+      if (phase != null && phase !== 'build') deps.audio.play('send_early');
+      deps.actions.nextWave();
+    },
   }, deps);
   sendWrap.append(sendBtn.el);
+  widgets.push(sendBtn);
   bag.add(deps.store.select(
     (s) => s.match?.phase === 'build' || s.match?.phase === 'between',
     (v) => { sendWrap.hidden = !v; },
@@ -85,8 +108,10 @@ export function matchScreen(deps) {
     label: (s) => `${s.match?.speed ?? 1}x`,
     onPress: () => { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; },
   }, deps);
+  widgets.push(speedBtn);
 
   const pauseBtn = roundButton({ kind: 'round', icon: 'icon_pause', onPress: () => { paused = !paused; } }, deps);
+  widgets.push(pauseBtn);
   pauseBtn.el.setAttribute('aria-label', deps.t('hud.pause'));
   const pauseIco = /** @type {HTMLImageElement | null} */ (pauseBtn.el.querySelector('.pk-round-ico'));
   const pausedOverlay = el('div', {
@@ -123,9 +148,20 @@ export function matchScreen(deps) {
     },
   }, deps);
   menuBtn.el.setAttribute('aria-label', deps.t('menu.quit'));
+  widgets.push(menuBtn);
 
   const dock = seedPacketDock({ towers: towerIds, onPick: pick }, deps);
   const panel = towerPanel({ onClose: () => { selectedUid = null; } }, deps);
+  widgets.push(dock, panel);
+
+  const ribbon = waveRibbon({}, deps);
+  widgets.push(ribbon);
+  const capsules = [
+    capsule({ icon: 'icon_health', value: (s) => s.match?.hearts ?? 0, variant: 'hearts' }, deps),
+    capsule({ icon: 'icon_sunlight', value: (s) => s.match?.sunlight ?? 0, variant: 'sun' }, deps),
+    capsule({ icon: 'icon_seed', value: (s) => s.save.wallet.seeds, variant: 'seeds' }, deps),
+  ];
+  widgets.push(...capsules);
 
   const root = el('div', {
     class: 'screen-match',
@@ -133,11 +169,8 @@ export function matchScreen(deps) {
     onclick: () => canvas.focus({ preventScroll: true }),
   },
   el('div', { class: 'match-top' },
-    el('div', { class: 'match-caps' },
-      capsule({ icon: 'icon_health', value: (s) => s.match?.hearts ?? 0, variant: 'hearts' }, deps).el,
-      capsule({ icon: 'icon_sunlight', value: (s) => s.match?.sunlight ?? 0, variant: 'sun' }, deps).el,
-      capsule({ icon: 'icon_seed', value: (s) => s.save.wallet.seeds, variant: 'seeds' }, deps).el),
-    el('div', { class: 'match-wave' }, waveRibbon({}, deps).el),
+    el('div', { class: 'match-caps' }, ...capsules.map((c) => c.el)),
+    el('div', { class: 'match-wave' }, ribbon.el),
     el('div', { class: 'match-controls' }, sendWrap, speedBtn.el, pauseBtn.el, menuBtn.el)),
   el('div', { class: 'match-dock' }, dock.el),
   el('div', { class: 'match-panel' }, panel.el),
@@ -210,11 +243,15 @@ export function matchScreen(deps) {
             const tower = live.state.towers.find((t) => t.tx === tx && t.ty === ty);
             selectedUid = tower ? tower.uid : null;
           }
+          nearby.touch(w.x, w.y);   // the tap point is the touch listener until 3 s after the lift
+          pushNearby();
         } else if (intent.type === 'hover') {
           const w = screenToWorld(camera, intent.sx, intent.sy);
           const tx = Math.floor(w.x / TILE);
           const ty = Math.floor(w.y / TILE);
           hover = tx >= 0 && ty >= 0 && tx < course.width && ty < course.height ? { tx, ty } : null;
+          nearby.mouse(w.x, w.y);
+          pushNearby();
         } else if (intent.type === 'pan') {
           camera = pan(camera, intent.dx, intent.dy);
         } else if (intent.type === 'zoom') {
@@ -247,6 +284,8 @@ export function matchScreen(deps) {
     frame(alpha, frameDt) {
       if (!live || !camera) return;
       clock += frameDt;
+      nearbyT += frameDt * 1000;
+      if (nearbyT >= NEARBY_TICK_MS) { nearbyT = 0; pushNearby(); }
       deps.actions.updateMatchHud(buildMatchHud(live, deps.data, { selectedUid, placing, speed, paused }));
       renderer.draw({
         match: live,
@@ -262,6 +301,7 @@ export function matchScreen(deps) {
     destroy() {
       if (detachInput) detachInput();
       if (ro) ro.disconnect();
+      for (const w of widgets) w.destroy();
       bag.dispose();
       root.remove();
       deps.actions.updateMatchHud(null);

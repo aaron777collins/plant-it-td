@@ -198,7 +198,14 @@ export function towerPanel(props, deps) {
   };
 
   bag.add(deps.store.select(view, (v) => {
-    if (v == null) { root.hidden = true; return; }
+    if (v == null) {
+      // Close chime only while the panel is on screen (audio/README.md item 1): a destroy that detaches it before the
+      // HUD clears must not play a sound for a panel nobody sees.
+      if (!root.hidden && root.isConnected) deps.audio.play('close');
+      root.hidden = true;
+      return;
+    }
+    if (root.hidden) deps.audio.play('open');
     root.hidden = false;
     const sKey = `${v.id}|${v.tier}`;
     if (sKey !== structKey) { structKey = sKey; repaintStructure(v); }

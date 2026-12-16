@@ -55,8 +55,9 @@
  * @typedef {object} ParticleSystem
  * @property {(effectId: string, pos: Vec, opts?: FxOpts) => void} emit  one-off burst, or a timed emitter when the
  *   effect has `rate` and opts.duration (or the effect's own duration) is set
- * @property {(key: string, effectId: string, getPos: () => Vec | null, opts?: FxOpts & {rate?: number, until?: number}) => void}
- *   attach an ambient emitter; getPos() returning null (element/tower gone) removes it; `until` = clock expiry
+ * @property {(key: string, effectId: string, getPos: () => Vec | null, opts?: FxOpts & {rate?: number, until?: number, onEmit?: () => void}) => void}
+ *   attach an ambient emitter; getPos() returning null (element/tower gone) removes it; `until` = clock expiry;
+ *   `onEmit` fires once per spawned particle (the garden's barrel-drip 'drip' sound hangs off it)
  * @property {(key: string) => void} detach
  * @property {(prefix: string) => void} detachPrefix
  * @property {(layer?: 'world' | 'screen') => void} clear
@@ -226,7 +227,7 @@ export function createParticles(spec, opts = {}) {
 
   const parts = { world: /** @type {Particle[]} */ ([]), screen: /** @type {Particle[]} */ ([]) };
   const free = { world: /** @type {Particle[]} */ ([]), screen: /** @type {Particle[]} */ ([]) };
-  /** @type {Map<string, {name: string, getPos: () => Vec | null, layer: 'world' | 'screen', rate: number, acc: number, o: FxOpts, until?: number}>} */
+  /** @type {Map<string, {name: string, getPos: () => Vec | null, layer: 'world' | 'screen', rate: number, acc: number, o: FxOpts, until?: number, onEmit?: () => void}>} */
   const emitters = new Map();
   const anim = new Map();    // tower uid -> attack-anim clock 1 -> 0 (~0.25 s). Tower has no anim field; fx owns it.
   const flashes = new Map(); // pest uid -> clock time its white hit flash ends (pest_hit.flashSprite)
@@ -482,7 +483,7 @@ export function createParticles(spec, opts = {}) {
     attach(key, name, getPos, o = {}) {
       const n = ALIAS[name] && effects[ALIAS[name]] ? ALIAS[name] : name;
       const rate = o.rate ?? effects[n]?.rate ?? PRESETS[n]?.rate ?? 1;
-      emitters.set(key, { name: n, getPos, layer: o.layer ?? 'world', rate, acc: Math.random(), o, until: o.until });
+      emitters.set(key, { name: n, getPos, layer: o.layer ?? 'world', rate, acc: Math.random(), o, until: o.until, onEmit: o.onEmit });
     },
     detach: (key) => emitters.delete(key),
     detachPrefix(prefix) { for (const k of [...emitters.keys()]) if (k.startsWith(prefix)) emitters.delete(k); },
@@ -500,7 +501,7 @@ export function createParticles(spec, opts = {}) {
         const pos = e.until != null && clock > e.until ? null : e.getPos();
         if (!pos) { emitters.delete(key); continue; }   // element/tower gone, or the timed emitter finished
         e.acc += dt * e.rate * (calm() ? 0.35 : 1);
-        while (e.acc >= 1) { e.acc -= 1; spawnOne(e.name, pos.x, pos.y, e.layer, e.o); }
+        while (e.acc >= 1) { e.acc -= 1; spawnOne(e.name, pos.x, pos.y, e.layer, e.o); e.onEmit?.(); }
       }
       for (const layer of /** @type {Array<'world' | 'screen'>} */ (['world', 'screen'])) {
         const L = parts[layer], F = free[layer];

@@ -44,7 +44,10 @@ export function settingsScreen(deps) {
       role: 'switch',
       'aria-checked': 'false',
       'aria-label': deps.t(labelKey),
-      onclick: () => deps.actions.updateSettings(patch(!get(deps.store.get()))),
+      onclick: () => {
+        deps.audio.play('toggle');   // every settings toggle chimes (audio/README.md item 1)
+        deps.actions.updateSettings(patch(!get(deps.store.get())));
+      },
     });
     bag.add(deps.store.select(get, (v) => {
       btn.classList.toggle('on', v);

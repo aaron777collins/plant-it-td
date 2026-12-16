@@ -23,7 +23,7 @@ body[data-screen="garden"] { background: var(--c-hedge); }
 
 /* --- HUD (screen space) --- */
 .g-hud-l { position: absolute; left: 20px; top: 16px; display: flex; align-items: center; gap: 12px; }
-.g-hud-c { position: absolute; left: 44%; top: 12px; transform: translateX(-50%); }
+.g-hud-c.pk-wave { position: absolute; left: 44%; top: 12px; transform: translateX(-50%); }
 .g-hud-r { position: absolute; right: 20px; top: 14px; }
 .g-hud-c .pk-ribbon { font-size: 24px; padding: 10px 40px 11px; }
 
@@ -80,7 +80,7 @@ body[data-screen="garden"] { background: var(--c-hedge); }
 
 /* phones: the side panel becomes a bottom sheet above the Defend button; the scene still scales to fit. */
 @media (max-width: 700px) {
-  .g-side { left: 12px; right: 12px; width: auto; top: auto; bottom: 120px; max-height: 44vh; }
+  .pk-side.g-side { left: 12px; right: 12px; width: auto; top: auto; bottom: 120px; max-height: 44vh; }
   .pk-defend { right: 12px; bottom: 12px; height: 70px; font-size: 28px; }
   .g-hud-l { left: 12px; top: 12px; }
 }

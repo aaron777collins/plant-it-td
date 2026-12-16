@@ -49,12 +49,38 @@
  * @property {string} [decal]          ground sprite left at the impact (fx_scorch)
  * @property {string} [focus]          charge effect while a charged shot winds up
  * @property {string} [ambient]      idle loop
+ * @property {{telegraph?: number, shut?: number, reopen?: number}} [timing]  Snapjaw bite choreography seconds
+ *   (telegraph -> shut -> ease back open); bindAudio schedules the jaw_reopen one-shot at shut
+ */
+
+/**
+ * One nearby-sound emitter spec (particles.json `nearbySounds.<scope>.<id>`; the art thread owns the data,
+ * audio/README.md item 2). The sfx module applies the rest: volume = maxVolume x (1 - d/r)^2,
+ * one voice per sound id (closest wins), max 4 positional voices, ~0.3 s fades.
+ * @typedef {object} NearbySoundSpec
+ * @property {string} owner        what the sound belongs to (building id, tile kind, tower id, ...)
+ * @property {string} sound        sfx.js nearby sound id (PIT.sfx.nearby.ids())
+ * @property {number} radiusPx     audible radius in world px (64 px per tile); 0 = non-positional bed
+ * @property {number} maxVolume    volume at zero distance, before the sfx module's trims/scaling
+ * @property {boolean} [positional]  default true; false = non-positional (lawn_wind)
+ * @property {Record<string, string>} [perEnemy]  pest id -> sound id (pest_crawl only)
+ * @property {string} [_how]       art-thread note; not read
+ */
+
+/**
+ * The particles.json `nearbySounds` block: garden + match emitter specs (and the setting key they honour).
+ * @typedef {object} NearbySounds
+ * @property {string} [_note]
+ * @property {{key: string, default: boolean}} [setting]
+ * @property {Record<string, NearbySoundSpec>} garden
+ * @property {Record<string, NearbySoundSpec>} match
  */
 
 /**
  * @typedef {object} ParticleData
  * @property {Record<string, ParticleSpec>} effects
  * @property {Record<string, TowerAttackSpec>} towerAttacks
+ * @property {NearbySounds} nearbySounds  ambient emitter specs for the garden + match screens
  */
 
 /**
