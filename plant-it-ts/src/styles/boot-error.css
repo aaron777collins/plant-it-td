@@ -1,0 +1,12 @@
+/* The friendly boot-failure card (src/app/errorCard.js). The card shell (.boot-error) lives in base.css; these
+   rules lay out its parts. Colours and fonts only via tokens (styles/tokens.css); the buttons use the art kit's
+   .btn (theme.css), which brings the press animation and focus-visible. */
+.boot-error { text-align: center; }
+.boot-error-title { margin: 0 0 6px; font: 600 22px/1.25 var(--font-display); }
+.boot-error-msg { margin: 10px 0 18px; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 13px/1.5 var(--font-body); }
+.boot-error-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.boot-error-actions .btn { padding: 10px 20px; }
+.boot-error-note { min-height: 1.5em; margin: 12px 0 0; font: 700 14px/1.5 var(--font-body); color: var(--c-leaf); }
+.boot-error-note.is-warn { color: var(--c-danger); }
+/* The transient textarea the execCommand fallback copies through: never visible, never scrolled into view. */
+.boot-error-clip { position: fixed; top: 0; left: 0; opacity: 0; }
