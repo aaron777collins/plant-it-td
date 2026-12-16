@@ -54,18 +54,18 @@ no console errors, no hard-coded balance numbers, all player text from strings.j
 
 ## Phase 0b: Modular rebuild with a premium look (Aaron) — details in [REBUILD.md](REBUILD.md)
 - ✅ Module build scaffold: `plant-it-ts/` (ES modules + JSDoc types, esbuild → one offline HTML, tsc strict, eslint boundaries, vitest)
-- ☐ Port data, generator, match sim, garden/progression, storage, particles, audio; keep `check` + `sim` green
-- ✅ Reactive store (`core/store.js`) + reference priced button · ✅ actions (plant-it-ts `actions/actions.js` + boot wiring) · ☐ every priced control on the pattern in the new UI
-- ☐ Design tokens from the art kits (`theme.css`, `match-ui-kit.css` `--pk-*`); no hard-coded colours
-- ☐ UI components: Capsule, WaveRibbon, SeedPacketCard, TowerPanel, StatMeter, UpgradeButton, SegmentedControl, PlotTile, TrackButton, Modal, Toast
-- ☐ Match screen rebuilt — **visual standard: `assets/premium-match.png`** (the HTML mockup `match-ui-mockup.html` + `match-ui-kit.css` are a way-off secondary structure reference; the PNG wins on any disagreement): HUD capsules, wave ribbon, packet dock, tower panel, dashed range + gold base ring
-- ☐ Garden rebuilt — **visual standard: `assets/premium-garden.png`** (+ `assets/premium-before-after.png`; the HTML mockup `garden-ui-mockup.html` + `garden-ui-kit.css` `pk-g-` kit are a secondary structure reference — the PNG wins): ONE painted scene (STYLE_GUIDE.md: not a tiled lawn; tiles are for match maps only) with trees, stone patio, 150px beds with progress-ring tags, "Finish now" popover, ghost blueprint buildings, tower side panel with tracks, big Defend button. It must never read as a menu. (Aaron: `premium-garden.png` is the STARTING goal only — his final garden vision goes beyond it; hit the baseline, then iterate upward.)
+- ✅ Port data, generator, match sim, garden/progression, storage, particles, audio; keep `check` + `sim` green
+- ✅ Reactive store (`core/store.js`) + reference priced button · ✅ actions (plant-it-ts `actions/actions.js` + boot wiring) · ✅ every priced control on the pattern in the new UI
+- ✅ Design tokens from the art kits (`theme.css`, `match-ui-kit.css` `--pk-*`); no hard-coded colours
+- ✅ UI components: Capsule, WaveRibbon, SeedPacketCard, TowerPanel, StatMeter, UpgradeButton, SegmentedControl, PlotTile, TrackButton, Modal, Toast
+- ✅ Match screen rebuilt — **visual standard: `assets/premium-match.png`** (the HTML mockup `match-ui-mockup.html` + `match-ui-kit.css` are a way-off secondary structure reference; the PNG wins on any disagreement): HUD capsules, wave ribbon, packet dock, tower panel, dashed range + gold base ring
+- ✅ Garden rebuilt — **visual standard: `assets/premium-garden.png`** (+ `assets/premium-before-after.png`; the HTML mockup `garden-ui-mockup.html` + `garden-ui-kit.css` `pk-g-` kit are a secondary structure reference — the PNG wins): ONE painted scene (STYLE_GUIDE.md: not a tiled lawn; tiles are for match maps only) with trees, stone patio, 150px beds with progress-ring tags, "Finish now" popover, ghost blueprint buildings, tower side panel with tracks, big Defend button. It must never read as a menu. (Aaron: `premium-garden.png` is the STARTING goal only — his final garden vision goes beyond it; hit the baseline, then iterate upward.)
 - ✅ Renderer split into layers + camera kept (plant-it-ts `src/render/`: terrain/towers/enemies/projectiles/overlays + fx world layer, pre-rendered per-course background, fit/zoom/pan camera, 39 layer tests)
-- ☐ Gesture rules kept (plant-it-ts `core/input.js` attachInput stub — pointer state machine)
+- ✅ Gesture rules kept (plant-it-ts `core/input.js` attachInput stub — pointer state machine)
 - ☐ Press feedback everywhere: animation + sound + tweened counters
 - ☐ Loading screen (sprout grows as sprites rasterize, "Tap anywhere to start" unlocks audio) + title — visual standard: `assets/title-screen.png` + `assets/loading-screen.png` (`title-screen.html` with `?title` is the secondary structure reference)
 - ☐ Course biomes: per-biome grass recolour + decor DONE in the plant-it-ts renderer (spriteCache biome opts; terrain decor cells + 1-in-14 grass sprinkle from biomes.json) · ☐ ambient particles + backdrop tint still to wire (match screen) (preview `demo-biomes.png`)
-- ☐ Playwright smoke test with desktop + phone screenshots
+- ✅ Playwright smoke test with desktop + phone screenshots
 - ☐ Delete prototype UI/CSS as each new screen replaces it
 
 ## Phase 1: Core loop correctness (sim + data)
@@ -75,17 +75,17 @@ no console errors, no hard-coded balance numbers, all player text from strings.j
 - ✅ Tower tiers (2 upgrades) + tier-3 perks: multishot, slow 50%, poison 5 stacks, splash radius, execute, seed shrapnel (type `burn_patch`; drawn as pellets, never fire).
 - ✅ Targeting modes first/last/strong/close; Mortar min range; melee (Snapjaw) instant hits.
 - ✅ Wave flow: build phase → spawn → clear → bonus → 8 s countdown or Send early (+10%).
-- ☐ Projectile `pierce` field is in data but unused: implement (projectile continues through N enemies).
+- ✅ Projectile `pierce` field is in data but unused: implement (projectile continues through N enemies).
 - ✅ Spore Puffer: poison per shot **plus** `spore_cloud` effect (Aaron: "per shot, slight linger for aoe"): zone `m.clouds` (radius 0.6, 1.5 s, +1 poison stack/s to ground pests inside). Event `td:cloud` drives the visual.
 - ✅ Garden Snail = plain armor (Aaron: hiding would be too easy to farm at high fps). strings.json fixed by the art thread.
 - ✅ Perfect wave (no leaks) restores `economy.heartsPerPerfectWave` (1) Heart up to the start (`waves.js`, event `match:heartRestored`).
 - ✅ `economy.lastHeartWarning`: `match:lastHeart {on}` when hearts hit 1 / leave 1 / match ends (`enemies.lastHeartCheck`).
 - ✅ Frostmint `aura_pulse` (hits every pest in range) and Sunburst `charged_beam` (charge, then splash where the target stood) in `towers.update`.
 - ☐ Selftest: Sunburst charge can miss a fast pest; aura pulse skips burrowed Moles; cloud never hits flyers.
-- ☐ Aphid `swarm` trait: spawn in tight clumps (small random offset along path) so splash matters.
+- ✅ Aphid `swarm` trait: spawn in tight clumps (small random offset along path) so splash matters.
 - ✅ Enemy separation: deterministic sideways offset per pest (±0.11 tiles, perpendicular to travel) in plant-it-ts `src/render/layers/enemies.js` (`lateralOffset`); the sim never sees it.
-- ☐ Pause sim automatically when the tab is hidden during a match.
-- ☐ Selftest cases for every perk and trait (one tiny deterministic scenario each).
+- ✅ Pause sim automatically when the tab is hidden during a match.
+- ✅ Selftest cases for every perk and trait (one tiny deterministic scenario each).
 
 ## Phase 2: Procedural courses (infinite) — Aaron: "generate the courses dynamically, it's basically infinite"
 - ✅ `src/gen/course.js`: course n → deterministic layout + waves + multipliers + name + theme, same for every player.
@@ -102,7 +102,7 @@ no console errors, no hard-coded balance numbers, all player text from strings.j
      curve softcaps (1.07×/course) and Overgrowth/Compost keep the player growing forever.
 - ☐ Difficulty smoothing: the seeded theme roll makes spikes (course 5 and 13 in the sim). Cap one pest type's share
      of a wave and/or re-roll a course whose threat score is far from the curve (keep it deterministic).
-- ☐ Bridges: let the generator run the path across water (a stream crossing). Draw that path cell with
+- ✅ Bridges: let the generator run the path across water (a stream crossing). Draw that path cell with
      `tile_bridge_h_<mask>` / `tile_bridge_v_<mask>` (mask = the cell's water neighbours, n,e,s,w order, same as water;
      see `/mnt/project-files/assets/source/demo-map.html`). Put the cell in `grid.bridges` so water masks treat it as water.
 - ✅ **Multiple entrances + forks** (Aaron). `genRoutes` in course.js: extra entrances join the main path partway, forks

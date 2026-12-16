@@ -345,3 +345,31 @@ Keep this file updated at the end of every work session / before compaction. Upd
 - Status looks (`_how` notes in particles.json): chilled = tint the sprite source-atop (#9fe8ff @0.45) + shiver
   1.5px @11Hz, NO ice overlay sprite; poisoned = purple tint + clinging fx_spore orbiting (rx 0.3 / ry 0.2
   tiles, 35 deg/s, size 9-12px, max 6); breaths/sheds are fx's tickMatch job, never the layers'.
+## Session 2026-12-16 (late): orchestration run — all stubs cleared, game playable end to end
+
+Orchestrated with 8 XS worker sub-agents (`opencode run --model relay/...iq4_xs --attach`), each package
+brief-gated on `npm run check` + stub verification; XL agent (this session) briefed, dispatched, reviewed,
+fixed and shipped. Commits `399db9d..864ed96` on main:
+
+- 01 input: pointer gesture state machine (`src/core/input.js`) + happy-dom tests (tap/pan/zoom/pinch->pan/keys).
+- 02 app error card: friendly boot failure card + save export/copy (`src/app/errorCard.js`, main.js).
+- 03 sim gaps: aphid swarm clumps, tab-hidden auto-pause (loop.setPaused), bridges sweep test, selftest ports
+  (Sunburst miss, aura skips burrowed, cloud vs flyers, perk/trait scenarios), plotCost default confirmed.
+- 04/05a/05b components: all 12 stub widgets implemented (capsule, roundButton, segmented, statMeter, toast,
+  modal, trackButton, plotTile, building, waveRibbon, seedPacketDock, towerPanel) + per-component CSS.
+- 06 screens: title, settings (nearbySounds/gardenCritters toggles), mapSelect (frontier paging, previews,
+  bloom badges), results (stars, count-up).
+- 07 screens: match (canvas + camera + input + HUD + tower panel + quit modal) and garden (painted scene,
+  plots, buildings, side panel, Defend). Timed out at ~95%; XL finished it (modal onPress optional).
+- 08 audio: nearby ambience wiring (`src/audio/nearby.js`: listener/emitters per audio/README.md item 2),
+  UI sound calls (star/tick/coin, send_early, open/close, toggle, wither/compost/drip).
+- XL integration fixes: whole course-card click starts the course (+ stopPropagation guard); global
+  `[hidden]{display:none!important}` (pause overlay kept intercepting clicks); `.pk-modal-overlay`
+  pointer-events:auto (match root is click-through); tools/smoke.py Playwright smoke test.
+
+Verified: `npm run check` green (20 files, 215 tests), build ~1046 KB, Playwright smoke PASS with zero
+console errors: title -> mapSelect -> match (Space send, P pause, packet select, canvas tap) -> quit modal ->
+results -> garden. 0 `todo()` stubs remain (4 TODO(...) comments left by design in audio/save adapters).
+
+Not done (post-ship polish, see docs/TODO.md): loading screen, tutorial, pest codex, stats screen, daily
+challenge, ambient particle/backdrop wiring on match, browser matrix pass, milestone reward UI.
