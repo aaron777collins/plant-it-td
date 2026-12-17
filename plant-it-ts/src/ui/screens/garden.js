@@ -1,10 +1,13 @@
 // Screen: Garden — the idle hub (garden-ui-mockup; STYLE_GUIDE §6: ONE painted scene, never a menu). The
 // 1280x800 design layer (painted backdrop, raised beds, yard buildings) scales to fit the window; the HUD stays in
 // screen space: Seeds/Water capsules + the live Water/h chip, the "My Garden" ribbon, a settings button, the
-// tower-upgrade side panel (garden/panel.js: tracks + loadout) and the big Defend button. Beds open dialogs
+// tower-upgrade side panel (garden/panel.js: tracks + loadout) and the big Defend button. The root carries the
+// kit's `pk` class (the mockup's #stage does too) so `.pk *{box-sizing:border-box}` sizes every kit component
+// exactly as the mockup does. Beds open dialogs
 // (garden/popovers.js: plant picker / finish-now / info); buildings build with Water/Seeds; visitGarden() clears
 // withered on mount; the welcome-back card shows once per page load when boot found offline gains. Critters and
-// drip particles are the fx/audio package's job — .garden-life is their seam.
+// drip particles are the fx/audio package's job — .garden-life is their seam. Entrance motion + the plants' sway
+// live in garden.css (STYLE_GUIDE §5).
 import '../../styles/screens/garden.css';
 import { el, Disposer } from '../dom.js';
 import { frontier } from '../../app/state.js';
@@ -23,12 +26,17 @@ import { createNearbyListener, gardenEmitters, NEARBY_TICK_MS } from '../../audi
 /** @import { Screen } from '../router.js' */
 /** @import { UiDeps } from '../deps.js' */
 /** @import { Component } from '../dom.js' */
+/** @import { SaveData } from '../../types/save.js' */
 
 /** Design layer size (the mockup's #stage). */
 const DESIGN_W = 1280;
 const DESIGN_H = 800;
 /** Locked beds previewed past the owned ones (the mockup shows a couple). */
 const MAX_LOCKED_BEDS = 3;
+/** The mockup's bed grid is 4x2 = 8 beds. Previewed locked beds stop at that footprint so the grid never flows
+ *  into a third row that spills off the painted mulch bed onto the lawn; a save that already owns the full grid
+ *  keeps one preview while plots remain buyable (the locked bed is the UI's only buyPlot affordance). */
+const MOCKUP_BEDS = 8;
 /** Screen-layer scale for the Rain Barrel drips (the prototype's 96/64 for the yard barrel sprite). */
 const BARREL_DRIP_SCALE = 96 / 64;
 /** Yard buildings in design-space px (mockup positions; blueprints stay ghosts until a milestone grants them). */
@@ -53,6 +61,24 @@ function bedLayout(count) {
   const rows = Math.max(1, Math.ceil(count / 4));
   const rowH = rows <= 3 ? 178 : Math.floor((DESIGN_H - 8 - 236 - 136) / (rows - 1));
   return Array.from({ length: count }, (_, i) => ({ x: 204 + (i % 4) * 156, y: 236 + Math.floor(i / 4) * rowH }));
+}
+
+/**
+ * The bed plan for a save: how many beds (owned + previewed locked), their positions, the next plot's price and
+ * how deep the painted mulch bed must reach to cover the grid (scene.js stretches only past the mockup's bed
+ * bottom, so two rows paint the mockup's scene byte-identically).
+ * @param {import('../../data/gameData.js').GameData} data @param {SaveData} s
+ * @returns {{owned: number, locked: number, cost: number | null, pos: Array<{x: number, y: number}>, coverY: number}}
+ */
+function bedPlan(data, s) {
+  const owned = s.plots.length;
+  const cost = nextPlotCost(data, s);
+  const room = cost == null ? 0 : Math.max(0, plotCapacity(data, s) - owned);
+  let locked = Math.min(MAX_LOCKED_BEDS, room);
+  if (owned + locked > MOCKUP_BEDS) locked = Math.max(room > 0 ? 1 : 0, MOCKUP_BEDS - owned);
+  const pos = bedLayout(owned + locked);
+  const coverY = pos.length ? Math.max(...pos.map((p) => p.y)) + 148 : 0;   // lowest bed's bottom + its 12 px sprite overflow
+  return { owned, locked, cost, pos, coverY };
 }
 
 /**
@@ -86,15 +112,27 @@ export function gardenScreen(deps) {
     else openDialog(openGrowingDialog(index, deps));
   };
 
-  /** Rebuild the bed grid whenever the plot count, capacity or next-plot price changes (buying a plot re-flows). */
+  // The painted scene + design layer are built before the bed subscription below (it fires immediately) so
+  // rebuildBeds can swap the scene in place once it is in the DOM.
+  const initialPlan = bedPlan(deps.data, deps.store.get().save);
+  /** Painted backdrop; replaced when the bed grid outgrows the mulch bed (gardenScene stretches to coverY). */
+  let sceneEl = gardenScene(initialPlan.coverY);
+  let sceneCover = initialPlan.coverY;
+  const fitEl = el('div', { class: 'garden-fit' }, sceneEl, bedsEl, bldsEl,
+    el('div', { class: 'garden-life', 'aria-hidden': 'true' }));
+
+  /** Rebuild the bed grid whenever the plot count, capacity or next-plot price changes (buying a plot re-flows),
+   *  stretching the painted mulch bed with it when the grid flows past the mockup's two rows. */
   const rebuildBeds = () => {
     for (const c of bedComps) c.destroy();
     bedComps = [];
-    const s = deps.store.get().save;
-    const owned = s.plots.length;
-    const cost = nextPlotCost(deps.data, s);
-    const locked = cost == null ? 0 : Math.min(MAX_LOCKED_BEDS, plotCapacity(deps.data, s) - owned);
-    const pos = bedLayout(owned + locked);
+    const { owned, locked, cost, pos, coverY } = bedPlan(deps.data, deps.store.get().save);
+    if (coverY !== sceneCover) {
+      const next = gardenScene(coverY);
+      sceneEl.replaceWith(next);
+      sceneEl = next;
+      sceneCover = coverY;
+    }
     bedsEl.replaceChildren();
     for (let i = 0; i < owned; i++) {
       const c = plotTile({ index: i, onTap: tapPlot }, deps);
@@ -144,9 +182,6 @@ export function gardenScreen(deps) {
   bag.add(deps.store.select((s) => s.save.unlocked.cosmetics.includes('birdbath'), (v) => { deco.hidden = !v; }));
   bldsEl.append(deco);
 
-  const fitEl = el('div', { class: 'garden-fit' }, gardenScene(), bedsEl, bldsEl,
-    el('div', { class: 'garden-life', 'aria-hidden': 'true' }));
-
   // --- HUD ---
   const rateText = el('span', {});
   bag.add(deps.store.select((s) => Math.round(waterRatePerHour(deps.data, s.save)), (v) => {
@@ -174,7 +209,7 @@ export function gardenScreen(deps) {
   ];
   widgets.push(...capsules);
 
-  const root = el('div', { class: 'screen-garden' },
+  const root = el('div', { class: 'pk screen-garden' },
     fitEl,
     el('div', { class: 'g-hud-l' }, ...capsules.map((c) => c.el), el('span', { class: 'pk-chip' }, rateText)),
     el('div', { class: 'g-hud-c pk-wave' }, el('div', { class: 'pk-ribbon' }, deps.t('garden.title'))),

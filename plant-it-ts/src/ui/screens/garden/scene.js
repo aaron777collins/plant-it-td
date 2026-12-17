@@ -3,15 +3,23 @@
 // mulch bed with bark flecks, tufts, flowers, warm light and vignette. Deterministic pseudo-randomness (the
 // mockup's sin-hash), so the scene is identical every load. This is artwork, not UI chrome: the hex values are
 // the mockup's paint, like the sprite SVGs.
+// The mulch bed is the one adaptive piece: the mockup paints it for its 4x2 grid of beds (it ends at y=602),
+// but a save that owns enough plots flows into a third row — coverY stretches the bed down to cover the grid
+// (and only then; at or under 602 the output is byte-identical to the mockup's).
 import { el } from '../../dom.js';
 
 /** Deterministic 0..1 hash (the mockup's R). @param {number} k @returns {number} */
 const R = (k) => ((Math.sin(k * 91.7) * 43758.5) % 1 + 1) % 1;
 
 /**
+ * @param {number} [coverY] design-px the mulch bed must reach (the lowest bed's bottom + its sprite overflow);
+ *   ignored when it is above the mockup's bed bottom (602)
  * @returns {HTMLElement} wrapper div containing the 1280x800 scene SVG (scales with the design layer)
  */
-export function gardenScene() {
+export function gardenScene(coverY = 0) {
+  const mulchBottom = Math.max(602, Math.ceil(coverY));   // the mockup's mulch bed ends at y=602
+  const mulchH = mulchBottom - 218;                        // outer ink bed (mockup: 384)
+  const soilH = mulchBottom - 226;                         // inner soil + white rim (mockup: 376)
   let trees = '';
   for (let i = 0; i < 22; i++) {
     const x = i * 64 - 20 + (i % 3) * 14;
@@ -40,14 +48,14 @@ export function gardenScene() {
   let mulch = '';
   for (let i = 0; i < 260; i++) {
     const x = 196 + R(i) * 620;
-    const y = 226 + R(i + 1) * 364;
+    const y = 226 + R(i + 1) * (soilH - 12);
     mulch += `<rect x="${x}" y="${y}" width="${3 + R(i + 2) * 5}" height="2" rx="1" fill="${R(i + 4) > .5 ? '#8a5a33' : '#4e2f1a'}" opacity=".55" transform="rotate(${R(i + 3) * 180} ${x} ${y})"/>`;
   }
   let tufts = '';
   for (let i = 0; i < 40; i++) {
     const x = R(i + 11) * 1280;
     const y = 230 + R(i + 13) * 560;
-    if (x > 180 && x < 830 && y > 200 && y < 600) continue;
+    if (x > 180 && x < 830 && y > 200 && y < mulchBottom - 2) continue;
     tufts += `<path d="M${x} ${y}q-2-9 -6-12M${x} ${y}q0-10 2-14M${x} ${y}q3-8 7-10" stroke="#3f8f3a" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/>`;
   }
   let flowers = '';
@@ -82,10 +90,10 @@ ${pickets}
 <path d="M1120 830C1060 700 900 690 760 640S600 560 560 600" fill="none" stroke="#2a1d12" stroke-width="74" stroke-linecap="round" opacity=".9"/>
 <path d="M1120 830C1060 700 900 690 760 640S600 560 560 600" fill="none" stroke="#e9dbb8" stroke-width="66" stroke-linecap="round"/>
 ${pebbles}
-<rect x="184" y="218" width="650" height="384" rx="46" fill="#2a1d12"/>
-<rect x="188" y="222" width="642" height="376" rx="43" fill="url(#gmulch)"/>
+<rect x="184" y="218" width="650" height="${mulchH}" rx="46" fill="#2a1d12"/>
+<rect x="188" y="222" width="642" height="${soilH}" rx="43" fill="url(#gmulch)"/>
 ${mulch}
-<rect x="188" y="222" width="642" height="376" rx="43" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="6"/>
+<rect x="188" y="222" width="642" height="${soilH}" rx="43" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="6"/>
 ${tufts}${flowers}
 <rect width="1280" height="800" fill="url(#glight)"/>
 <rect width="1280" height="800" fill="url(#gvig)"/>

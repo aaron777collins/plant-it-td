@@ -1,7 +1,10 @@
 /* garden.js: the idle garden is ONE painted scene (STYLE_GUIDE §6), never a menu: the 1280x800 design layer
    (garden/scene.js backdrop + beds + buildings) scales to fit the window like the mockup's #stage, while the HUD
    (wallet capsules, ribbon, settings, tower panel, Defend) stays in screen space so it never shrinks with it.
-   Colours/radii only via kit classes + tokens. */
+   The root carries the kit's `pk` class (the mockup's #stage does too), so `.pk *{box-sizing:border-box}` sizes
+   every kit component exactly as the mockup does. Premium motion (STYLE_GUIDE §5): the HUD drops in staggered,
+   the panel + Defend pop in, the beds rise with the scene and the plants sway in the breeze; base.css kills all
+   of it under prefers-reduced-motion. Colours/radii only via kit classes + tokens. */
 body[data-screen="garden"] { background: var(--c-hedge); }
 
 .screen-garden { position: absolute; inset: 0; overflow: hidden; }
@@ -19,17 +22,51 @@ body[data-screen="garden"] { background: var(--c-hedge); }
 .garden-bg { position: absolute; inset: 0; }
 .garden-bg svg { display: block; width: 100%; height: 100%; }
 .garden-beds, .garden-blds, .garden-life { position: absolute; inset: 0; }
+/* The building layer covers the whole design layer, so it must never eat the beds' clicks (it sits above
+   .garden-beds in paint order); only the buildings themselves (and their price buttons) stay interactive. */
+.garden-blds { pointer-events: none; }
+.garden-blds .pk-g-bld { pointer-events: auto; }
 .garden-life { pointer-events: none; }   /* seam: the fx/audio package flies critters + drip particles in here */
 
 /* --- HUD (screen space) --- */
 .g-hud-l { position: absolute; left: 20px; top: 16px; display: flex; align-items: center; gap: 12px; }
 .g-hud-c.pk-wave { position: absolute; left: 44%; top: 12px; transform: translateX(-50%); }
 .g-hud-r { position: absolute; right: 20px; top: 14px; }
-.g-hud-c .pk-ribbon { font-size: 24px; padding: 10px 40px 11px; }
+
+/* Entrance motion (STYLE_GUIDE §5): the wallet pills drop in staggered like the match HUD, the chip follows, the
+   ribbon unrolls from above the centre line and the settings roundel slides in from the right. */
+.g-hud-l .pk-cap { animation: g-cap-in .32s var(--ease-pop) backwards; }
+.g-hud-l .pk-cap:nth-child(2) { animation-delay: .06s; }
+.g-hud-l .pk-chip { animation: g-cap-in .32s var(--ease-pop) .12s backwards; }
+/* capsule.css's last-heart pulse must keep winning over the drop-in (equal specificity — re-assert it). */
+.g-hud-l .pk-cap.last-heart { animation: cap-pulse .9s ease-in-out infinite; }
+@keyframes g-cap-in { from { opacity: 0; transform: translateY(-16px); } }
+.g-hud-c.pk-wave { animation: g-ribbon-in .35s var(--ease-pop) .08s backwards; }
+@keyframes g-ribbon-in { from { opacity: 0; transform: translate(-50%, -14px); } }
+.g-hud-r .pk-round { animation: g-gear-in .3s var(--ease-pop) .1s backwards; }
+@keyframes g-gear-in { from { opacity: 0; transform: translateX(18px); } }
+
+/* The painted scene's inhabitants rise in behind the HUD (rebuildBeds swaps bed children; the container's one-shot
+   entrance keeps playing only on mount, which is exactly when it belongs). */
+.garden-beds { animation: g-rise-in .38s ease-out .05s backwards; }
+.garden-blds { animation: g-rise-in .38s ease-out .1s backwards; }
+@keyframes g-rise-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Garden plants sway in the breeze (STYLE_GUIDE §5: ±2° around the pot base, 3 s), phases staggered per bed so
+   the garden never breathes in unison; locked beds are bare soil and stay still. */
+.pk-g-plot:not(.locked) > .spr { transform-origin: 50% 88%; animation: g-sway 3s ease-in-out infinite; }
+.pk-g-plot:nth-of-type(2n) > .spr { animation-delay: -.8s; }
+.pk-g-plot:nth-of-type(3n) > .spr { animation-delay: -1.6s; }
+.pk-g-plot:nth-of-type(4n) > .spr { animation-delay: -2.3s; }
+@keyframes g-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 
 /* --- tower collection panel --- */
+.pk-side.g-side { animation: pit-pop .18s ease-out .14s backwards; }   /* the kit's panel pop (theme.css) */
 .g-side { max-height: calc(100vh - 220px); display: flex; flex-direction: column; }
 .g-side .pk-body { overflow-y: auto; }
+/* the kit sizes .por's inline <svg> at 46 px; the panel's portraits are <img> data URLs (64 px sprites), so size
+   them the same or they overflow the 52 px ring. */
+.g-side .por img { width: 46px; height: 46px; margin-top: -3px; }
 .g-tracks { flex-wrap: wrap; }
 .g-trow { grid-template-columns: 1fr auto; align-items: center; }
 .g-rowmain {
@@ -57,8 +94,10 @@ body[data-screen="garden"] { background: var(--c-hedge); }
 
 /* --- locked beds + Defend --- */
 .g-locked .pk-g-buy img { width: 24px; height: 24px; }
-.pk-defend { animation: g-defend-pulse 3s ease-in-out infinite; }
+/* the Defend button pops in from below the corner, then keeps the kit's ready-pulse (two animations, one rule). */
+.pk-defend { animation: g-defend-in .3s var(--ease-pop) .18s backwards, g-defend-pulse 3s ease-in-out .6s infinite; }
 .pk-defend .g-defend-ico { width: 52px; height: 52px; }
+@keyframes g-defend-in { from { opacity: 0; transform: translateY(26px); } }
 @keyframes g-defend-pulse {
   0%, 100% { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 0 -5px 0 rgba(0, 0, 0, .12), 0 7px 0 var(--c-ink), 0 18px 30px rgba(0, 0, 0, .35); }
   50% { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 0 -5px 0 rgba(0, 0, 0, .12), 0 7px 0 var(--c-ink), 0 18px 46px rgba(0, 0, 0, .55); }
