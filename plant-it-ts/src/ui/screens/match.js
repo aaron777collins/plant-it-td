@@ -129,7 +129,7 @@ export function matchScreen(deps) {
 
   const menuBtn = roundButton({
     kind: 'round',
-    icon: 'icon_home',
+    icon: 'icon_menu',
     onPress: () => {
       const m = modal({
         title: deps.t('menu.quit'),

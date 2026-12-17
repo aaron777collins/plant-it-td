@@ -1,31 +1,75 @@
 /* match.js: the HUD sits around the #world canvas — the canvas is inset between the top bar and the dock strip so
    the camera never draws under them (the stub contract: "the match camera excludes the dock strip"). The router sets
    body[data-screen="match"] before mount, so the inset applies from the first frame; renderer.resize() reads the
-   real client box, so these constants only live here. Colours/radii only via kit classes + tokens. */
-body[data-screen="match"] #world { top: 96px; bottom: 156px; height: auto; }
+   real client box, so these constants only live here. Colours/radii only via kit classes + tokens.
+   Premium mockup layout: a full-width WOODEN top bar (ink divider, resource pills left, send/speed/pause/menu right,
+   middle left clear), the map running right below it, the wave ribbon hanging under the bar, the seed dock at the
+   bottom and the tower panel on the right. Entrance motion follows STYLE_GUIDE §5 (overshoot ease, nothing sits
+   still); base.css kills every animation under prefers-reduced-motion. */
+body[data-screen="match"] #world { top: 64px; bottom: 156px; height: auto; }
 body[data-screen="match"] #world:focus { outline: none; }   /* game keys live on the canvas; the ring would frame the map */
 
 #ui > .screen-match { pointer-events: none; }   /* beats base.css's "#ui > *" so empty HUD space stays click-through */
 .screen-match { position: absolute; inset: 0; }
 
-.match-top {
+/* Top bar: one full-width wooden plank. Warm light from above, plank seams with a bevelled highlight, fine grain and
+   the kit's wood tones (#cd9257 -> --pk-wood -> the map frame's #8a5a33), the ink ledge the mockup draws under the
+   bar, and a soft drop onto the map. */
+.screen-match .match-top {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
+  height: 64px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px 0;
+  padding: 0 16px;
   box-sizing: border-box;
+  background:
+    radial-gradient(120% 130% at 50% -30%, rgba(255, 246, 214, .3) 0%, transparent 55%),
+    repeating-linear-gradient(90deg, transparent 0 146px, rgba(42, 29, 18, .18) 146px 148px, rgba(255, 246, 224, .1) 148px 150px),
+    repeating-linear-gradient(0deg, rgba(62, 39, 20, .05) 0 1px, transparent 1px 7px, rgba(255, 246, 224, .04) 7px 8px, transparent 8px 14px),
+    linear-gradient(180deg, #cd9257 0%, var(--pk-wood, #b97a40) 42%, #9a6335 80%, #8a5a33 100%);
+  border-bottom: 3px solid var(--c-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 246, 224, .45), inset 0 -8px 14px rgba(42, 29, 18, .16), 0 6px 16px rgba(0, 0, 0, .35);
+  animation: match-bar-in .3s ease-out backwards;
 }
-.match-caps { display: flex; gap: 10px; }
-.match-wave { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); }
-.match-controls { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
-.match-send { display: flex; }
+@keyframes match-bar-in { from { transform: translateY(-100%); } }
 
-.match-dock {
+.screen-match .match-caps { display: flex; gap: 10px; }
+/* Staggered drop-in for the resource pills. The .last-heart rule re-claims the animation for capsule.css's pulse
+   (the plain .pk-cap rule above would otherwise out-specify it). */
+.screen-match .match-caps .pk-cap { animation: match-cap-in .32s var(--ease-pop) backwards; }
+.screen-match .match-caps .pk-cap:nth-child(2) { animation-delay: .06s; }
+.screen-match .match-caps .pk-cap:nth-child(3) { animation-delay: .12s; }
+.screen-match .match-caps .pk-cap.last-heart { animation: cap-pulse .9s ease-in-out infinite; }
+@keyframes match-cap-in { from { opacity: 0; transform: translateY(-16px); } }
+
+/* The mockup keeps the bar's middle clear: the wave ribbon + progress bar hang just under the bar, centred over the
+   map (read-only, so it stays click-through like the rest of the empty HUD space). */
+.screen-match .match-wave {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: match-wave-in .35s var(--ease-pop) .1s backwards;
+}
+@keyframes match-wave-in { from { opacity: 0; transform: translate(-50%, -12px); } }
+
+.screen-match .match-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  animation: match-controls-in .3s var(--ease-pop) .08s backwards;
+}
+@keyframes match-controls-in { from { opacity: 0; transform: translateX(18px); } }
+.screen-match .match-send { display: flex; }
+
+.screen-match .match-dock {
   position: absolute;
   left: 50%;
   bottom: 14px;
@@ -33,8 +77,13 @@ body[data-screen="match"] #world:focus { outline: none; }   /* game keys live on
   max-width: calc(100vw - 24px);
   overflow-x: auto;
   pointer-events: auto;
+  animation: match-dock-in .35s var(--ease-pop) .14s backwards;
 }
-.match-panel { position: absolute; right: 18px; top: 104px; pointer-events: auto; }
+@keyframes match-dock-in { from { opacity: 0; transform: translate(-50%, 20px); } }
+
+.screen-match .match-panel { position: absolute; right: 18px; top: 80px; pointer-events: auto; }
+/* towerPanel toggles [hidden]; the display flip restarts the kit's pop every time the panel opens. */
+.screen-match .match-panel .pk-panel { animation: pit-pop .18s ease-out; }
 
 /* Pause overlay: click (or P) resumes. The tint is the only colour here; the ribbon is the kit's. */
 .match-paused {
@@ -45,7 +94,9 @@ body[data-screen="match"] #world:focus { outline: none; }   /* game keys live on
   background: rgba(20, 40, 16, .38);
   pointer-events: auto;
   z-index: 30;
+  animation: match-paused-in .18s ease-out;
 }
+@keyframes match-paused-in { from { opacity: 0; } }
 .match-paused-text { font-size: 30px; padding: 14px 44px 15px; }
 /* (hidden state handled globally by [hidden]{display:none!important} in base.css — found by the smoke test.) */
 
@@ -53,8 +104,8 @@ body[data-screen="match"] #world:focus { outline: none; }   /* game keys live on
 .match-fallback { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); pointer-events: auto; }
 
 /* phones: the kit's fixed-size panel becomes a bottom sheet (towerPanel.css) and the dock scrolls (.match-dock);
-   keep the top bar from wrapping into the field. */
+   the wooden bar keeps its height so the map still starts right under it. */
 @media (max-width: 700px) {
-  body[data-screen="match"] #world { top: 84px; bottom: 148px; }
-  .match-panel { top: auto; bottom: 160px; right: 12px; }
+  body[data-screen="match"] #world { top: 64px; bottom: 148px; }
+  .screen-match .match-panel { top: auto; bottom: 160px; right: 12px; }
 }
